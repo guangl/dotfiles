@@ -3,7 +3,7 @@ return {
   opts = {
     mappings = {
       n = {
-        ["<Leader>dp"] = {
+        ["<Leader>sp"] = {
           function()
             local buf = vim.api.nvim_get_current_buf()
             local lines = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
@@ -48,7 +48,7 @@ return {
               vim.log.levels.INFO
             )
           end,
-          desc = "DM: 提取 PARAMS 参数并复制",
+          desc = "SQL: 提取达梦 PARAMS 参数并复制",
         },
       },
     },
