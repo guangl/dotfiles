@@ -72,6 +72,21 @@ return {
         ["<Leader>ul"] = false, -- statusline
         ["<Leader>ut"] = false, -- tabline
         ["<Leader>u|"] = false, -- indent guides
+        ["<Leader>ug"] = false, -- sign column
+        ["<Leader>u>"] = false, -- fold column
+        ["<Leader>uS"] = false, -- conceal markup
+        ["<Leader>uy"] = false, -- syntax highlighting
+        ["<Leader>uZ"] = false, -- zen mode
+
+        -- Infrequent changes to editing defaults.
+        ["<Leader>uA"] = false, -- rooter autochdir
+        ["<Leader>uC"] = false, -- global completion
+        ["<Leader>ua"] = false, -- automatic pairs
+        ["<Leader>up"] = false, -- paste mode
+        ["<Leader>uN"] = false, -- toggle notifications for UI settings
+
+        ["<Leader>fO"] = false, -- use fo for recent files across directories
+        ["<Leader>ld"] = false, -- gl opens the same diagnostic float
 
         -- Buffer sort menu and its five sort orders.
         ["<Leader>bs"] = false,
