@@ -62,8 +62,16 @@ return {
         ["<Leader>fk"] = false, -- keymaps
         ["<Leader>fC"] = false, -- commands
         ["<Leader>fn"] = false, -- notification history
-        ["<Leader>ft"] = false, -- colorschemes
         ["<Leader>fu"] = false, -- undo history
+
+        -- Theme and appearance controls.
+        ["<Leader>ft"] = false, -- colorschemes
+        ["<Leader>ub"] = false, -- light/dark background
+        ["<Leader>uz"] = false, -- color previews
+        ["<Leader>uu"] = false, -- URL highlighting
+        ["<Leader>ul"] = false, -- statusline
+        ["<Leader>ut"] = false, -- tabline
+        ["<Leader>u|"] = false, -- indent guides
 
         -- Buffer sort menu and its five sort orders.
         ["<Leader>bs"] = false,
