@@ -88,6 +88,32 @@ return {
         ["<Leader>pU"] = false,
         ["<Leader>pM"] = false,
 
+        -- Use the regular terminal for CLI tools and <Leader>gg for lazygit.
+        ["<Leader>tn"] = false, -- Node
+        ["<Leader>tp"] = false, -- Python
+        ["<Leader>tt"] = false, -- btm
+        ["<Leader>tu"] = false, -- gdu
+        ["<Leader>tl"] = false, -- lazygit
+
+        -- Keep named sessions and last-session restore.
+        ["<Leader>SS"] = false, -- save directory session
+        ["<Leader>SF"] = false, -- choose directory session
+        ["<Leader>S."] = false, -- load current directory session
+        ["<Leader>SD"] = false, -- delete directory session
+        ["<Leader>St"] = false, -- save one tab
+
+        -- The debugger already exposes these actions on F5, F9, F10 and F11.
+        ["<Leader>dc"] = false, -- continue
+        ["<Leader>db"] = false, -- toggle breakpoint
+        ["<Leader>do"] = false, -- step over
+        ["<Leader>di"] = false, -- step into
+
+        -- Specialized tabline split and close actions.
+        ["<Leader>b\\"] = false,
+        ["<Leader>b|"] = false,
+        ["<Leader>bl"] = false,
+        ["<Leader>br"] = false,
+
         -- navigate buffer tabs
         ["]b"] = {
           function() require("astrocore.buffer").nav(vim.v.count1) end,
