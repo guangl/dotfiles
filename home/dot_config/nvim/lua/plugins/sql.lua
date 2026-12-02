@@ -235,11 +235,6 @@ return {
             desc = "SQL: 实际执行计划",
           },
 
-          ["<Leader>sj"] = {
-            "<Cmd>%SqlExec json<CR>",
-            desc = "SQL: JSON 执行计划",
-          },
-
           ["<Leader>sd"] = {
             "<Cmd>SqlDatabase<CR>",
             desc = "SQL: 切换数据库",
@@ -248,11 +243,6 @@ return {
           ["<Leader>su"] = {
             "<Cmd>DBUIToggle<CR>",
             desc = "SQL: 数据库管理器",
-          },
-
-          ["<Leader>sA"] = {
-            "<Cmd>DBUIAddConnection<CR>",
-            desc = "SQL: 保存数据库连接",
           },
         },
 
@@ -270,11 +260,6 @@ return {
           ["<Leader>sa"] = {
             ":<C-u>'<,'>SqlExec analyze<CR>",
             desc = "SQL: 选区实际计划",
-          },
-
-          ["<Leader>sj"] = {
-            ":<C-u>'<,'>SqlExec json<CR>",
-            desc = "SQL: 选区 JSON 计划",
           },
         },
       },

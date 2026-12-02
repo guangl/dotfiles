@@ -37,11 +37,6 @@ local function format_sql()
   vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(output, "\n", { plain = true }))
 end
 
-vim.keymap.set("n", "<Leader>lf", format_sql, {
-  buffer = true,
-  desc = "Format SQL",
-})
-
 return {
   {
     "AstroNvim/astrocore",
