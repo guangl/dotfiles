@@ -55,7 +55,30 @@ return {
     mappings = {
       -- first key is the mode
       n = {
-        -- second key is the lefthand side of the map
+        -- Reference pickers remain available through Snacks.picker.
+        ["<Leader>fh"] = false, -- help
+        ["<Leader>fr"] = false, -- registers
+        ["<Leader>fm"] = false, -- man pages
+        ["<Leader>fk"] = false, -- keymaps
+        ["<Leader>fC"] = false, -- commands
+        ["<Leader>fn"] = false, -- notification history
+        ["<Leader>ft"] = false, -- colorschemes
+        ["<Leader>fu"] = false, -- undo history
+
+        -- Buffer sort menu and its five sort orders.
+        ["<Leader>bs"] = false,
+        ["<Leader>bse"] = false,
+        ["<Leader>bsi"] = false,
+        ["<Leader>bsm"] = false,
+        ["<Leader>bsp"] = false,
+        ["<Leader>bsr"] = false,
+
+        -- Individual maintenance actions are accessible via :Lazy and :Mason.
+        ["<Leader>pi"] = false,
+        ["<Leader>pS"] = false,
+        ["<Leader>pu"] = false,
+        ["<Leader>pU"] = false,
+        ["<Leader>pM"] = false,
 
         -- navigate buffer tabs
         ["]b"] = {
