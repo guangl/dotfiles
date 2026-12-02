@@ -64,6 +64,9 @@ return {
         ["<Leader>fn"] = false, -- notification history
         ["<Leader>fu"] = false, -- undo history
 
+        ["<Leader>li"] = false, -- :checkhealth vim.lsp
+        ["<Leader>gT"] = false, -- stash list in lazygit
+
         -- Theme and appearance controls.
         ["<Leader>ft"] = false, -- colorschemes
         ["<Leader>ub"] = false, -- light/dark background

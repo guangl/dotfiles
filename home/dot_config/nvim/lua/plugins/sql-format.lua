@@ -6,7 +6,7 @@ local dialects = {
   "sql",
 }
 
-local function format_sql()
+local function format_sql(opts)
   if vim.fn.executable "sql-formatter" ~= 1 then
     vim.notify("未安装 sql-formatter", vim.log.levels.ERROR)
     return
@@ -14,7 +14,7 @@ local function format_sql()
 
   local dialect = vim.b.sql_dialect or "sql"
 
-  local input = table.concat(vim.api.nvim_buf_get_lines(0, 0, -1, false), "\n")
+  local input = table.concat(vim.api.nvim_buf_get_lines(0, opts.line1 - 1, opts.line2, false), "\n")
 
   local result = vim
     .system({
@@ -34,31 +34,23 @@ local function format_sql()
 
   local output = (result.stdout or ""):gsub("\n$", "")
 
-  vim.api.nvim_buf_set_lines(0, 0, -1, false, vim.split(output, "\n", { plain = true }))
+  vim.api.nvim_buf_set_lines(0, opts.line1 - 1, opts.line2, false, vim.split(output, "\n", { plain = true }))
+end
+
+local function select_dialect()
+  local buf = vim.api.nvim_get_current_buf()
+  vim.ui.select(dialects, { prompt = "SQL 格式化方言" }, function(choice)
+    if choice and vim.api.nvim_buf_is_valid(buf) then vim.b[buf].sql_dialect = choice end
+  end)
 end
 
 return {
   {
     "AstroNvim/astrocore",
     opts = {
-      mappings = {
-        n = {
-          ["<Leader>sf"] = {
-            format_sql,
-            desc = "Format SQL",
-          },
-
-          ["<Leader>sd"] = {
-            function()
-              vim.ui.select(dialects, {
-                prompt = "SQL 方言",
-              }, function(choice)
-                if choice then vim.b.sql_dialect = choice end
-              end)
-            end,
-            desc = "Select SQL dialect",
-          },
-        },
+      commands = {
+        SqlFormat = { format_sql, range = "%", desc = "格式化 SQL" },
+        SqlDialect = { select_dialect, desc = "选择 SQL 格式化方言" },
       },
     },
   },

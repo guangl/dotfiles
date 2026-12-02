@@ -222,17 +222,22 @@ return {
 
           ["<Leader>sq"] = {
             "<Cmd>%SqlExec run<CR>",
-            desc = "SQL: 执行 Buffer",
+            desc = "SQL: 执行全文",
           },
 
           ["<Leader>se"] = {
             "<Cmd>%SqlExec explain<CR>",
-            desc = "SQL: 估算执行计划",
+            desc = "SQL: 全文估算计划",
           },
 
           ["<Leader>sa"] = {
             "<Cmd>%SqlExec analyze<CR>",
-            desc = "SQL: 实际执行计划",
+            desc = "SQL: 全文实际计划",
+          },
+
+          ["<Leader>sf"] = {
+            "<Cmd>%SqlFormat<CR>",
+            desc = "SQL: 格式化全文",
           },
 
           ["<Leader>sd"] = {
@@ -247,19 +252,26 @@ return {
         },
 
         x = {
+          ["<Leader>s"] = { desc = "SQL" },
+
+          ["<Leader>sf"] = {
+            ":<C-u>'<,'>SqlFormat<CR>",
+            desc = "SQL: 格式化选中行",
+          },
+
           ["<Leader>sq"] = {
             ":<C-u>'<,'>SqlExec run<CR>",
-            desc = "SQL: 执行选区",
+            desc = "SQL: 执行选中行",
           },
 
           ["<Leader>se"] = {
             ":<C-u>'<,'>SqlExec explain<CR>",
-            desc = "SQL: 选区执行计划",
+            desc = "SQL: 选中行估算计划",
           },
 
           ["<Leader>sa"] = {
             ":<C-u>'<,'>SqlExec analyze<CR>",
-            desc = "SQL: 选区实际计划",
+            desc = "SQL: 选中行实际计划",
           },
         },
       },
