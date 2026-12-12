@@ -56,8 +56,8 @@ MANIFEST = [
 ]
 
 # Never copied even when they live inside a manifest directory.
-EXCLUDE_DIRS = {"node_modules", "__pycache__", ".git", ".system", "reports"}
-EXCLUDE_NAMES = {".DS_Store"}
+EXCLUDE_DIRS = {"node_modules", "__pycache__", ".git", ".system", "reports", ".archify"}
+EXCLUDE_NAMES = {".DS_Store", "nvim.log"}
 EXCLUDE_PREFIXES = (".backup-",)
 # Editor swap files are state, not configuration.
 EXCLUDE_SUFFIXES = (".swp", ".swo", ".swx")
