@@ -15,11 +15,13 @@ local function refresh_menu()
   if not menu.mode.tree:find(menu.node.path) then vim.api.nvim_input("<Esc>") end
 end
 
+function M.refresh()
+  active = apply(active, read_maps(dir))
+  refresh_menu()
+end
+
 local function reload()
-  local ok, err = pcall(function()
-    active = apply(active, read_maps(dir))
-    refresh_menu()
-  end)
+  local ok, err = pcall(M.refresh)
   if not ok then vim.notify(tostring(err), vim.log.levels.ERROR, { title = "快捷键加载失败" }) end
 end
 

@@ -3,7 +3,7 @@ local api, levels = vim.api, vim.log.levels
 local selection = require("editor.selection")
 local encoding = require("files.encoding")
 local formatter = require("database.formatter")
-local snapshot = require("editor.buffer").snapshot
+local buffer = require("editor.buffer")
 
 local M = { filetypes = { "sql", "mysql", "plsql" } }
 local count = 0
@@ -41,7 +41,7 @@ end
 function M.format_buffer(buf)
   if buf == 0 then buf = api.nvim_get_current_buf() end
   if not vim.bo[buf].modifiable then return "当前缓冲区不可修改", levels.WARN end
-  local unchanged = snapshot(buf)
+  local unchanged = buffer.snapshot(buf)
   local lines = api.nvim_buf_get_lines(buf, 0, -1, false)
   local sql = table.concat(lines, "\n")
   if not sql:find("%S") then return "SQL 为空", levels.INFO end

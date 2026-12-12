@@ -1,7 +1,7 @@
 -- 统一处理可视模式的选区边界。读取和替换共用范围计算，避免多字节字符被截断。
 local M = {}
 local api, fn = vim.api, vim.fn
-local snapshot = require("editor.buffer").snapshot
+local buffer = require("editor.buffer")
 
 function M.leave() vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true }) end
 
@@ -53,7 +53,7 @@ function M.replace(transform)
   local first, last = bounds(a, b, opts)
   if not first then return end
   local buf = api.nvim_get_current_buf()
-  local unchanged = snapshot(buf)
+  local unchanged = buffer.snapshot(buf)
   local result = transform(vim.list_slice(lines))
   if not result then return end
   if not unchanged() or api.nvim_get_current_buf() ~= buf or not vim.bo.modifiable or fn.mode() ~= opts.type

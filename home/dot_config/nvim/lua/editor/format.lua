@@ -3,7 +3,7 @@ local M = {}
 local api, levels = vim.api, vim.log.levels
 local database = require("database.actions")
 local dm_params = require("database.dm_params")
-local snapshot = require("editor.buffer").snapshot
+local buffer = require("editor.buffer")
 local method = "textDocument/formatting"
 
 -- 同一个缓冲区可能挂了多个 LSP，避免依次格式化覆盖前一个客户端的结果。
@@ -23,7 +23,7 @@ end
 local function format_lsp(buf)
   local client = formatter(buf)
   if not client then return "已跳过：没有已连接且支持格式化的 LSP", levels.WARN end
-  local unchanged = snapshot(buf)
+  local unchanged = buffer.snapshot(buf)
   local params = api.nvim_buf_call(buf, function() return vim.lsp.util.make_formatting_params() end)
   local reply, err = client:request_sync(method, params, 5000, buf)
   if not reply or reply.err then

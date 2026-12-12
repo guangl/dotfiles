@@ -65,6 +65,29 @@ local function refresh()
   vim.b.textobjects_lang = lang
 end
 
+-- 只撤销本模块注册的映射，其他插件后来接管的按键保持原样。
+function M.detach()
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if api.nvim_buf_is_loaded(buf) and vim.b[buf].textobjects_lang then
+      api.nvim_buf_call(buf, function()
+        for _, map in ipairs(maps) do
+          local current = vim.fn.maparg(map.lhs, map.mode, false, true)
+          if current.buffer == 1 and current.callback == map.apply then
+            vim.keymap.del(map.mode, map.lhs, { buffer = 0 })
+          end
+        end
+        vim.b.textobjects_lang = nil
+      end)
+    end
+  end
+end
+
+function M.refresh_buffers()
+  for _, buf in ipairs(api.nvim_list_bufs()) do
+    if filetype.current(buf) then api.nvim_buf_call(buf, refresh) end
+  end
+end
+
 function M.setup()
   local group = api.nvim_create_augroup("EditorTextobjects", { clear = true })
   api.nvim_create_autocmd({ "FileType", "BufEnter" }, { group = group, callback = refresh })

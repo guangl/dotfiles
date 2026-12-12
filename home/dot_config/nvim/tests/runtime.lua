@@ -4,7 +4,7 @@ local api = vim.api
 local function check_startup()
   local groups = {
     FormatOnSave = 2, SQLFileTabs = 1, LocalLog = 4,
-    EditorTabColors = 1, ReloadNvimConfig = 18, ReloadLeaderKeymaps = 1,
+    EditorTabColors = 1, ReloadNvimConfig = 2, ReloadLeaderKeymaps = 1,
   }
   local function counts()
     for group, n in pairs(groups) do

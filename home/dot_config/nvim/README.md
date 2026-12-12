@@ -157,6 +157,10 @@ DuckDB、PostgreSQL 的带参查询和 Oracle 查询通过独立 Python 进程�
 
 - 可直接重载 `lua/config/` 下的 options、commands、reload，以及 ui/statusline、ui/tabline、files/open、files/save、editor/log 对应的 Lua 文件。原有 blink.cmp、mini.pairs、Tokyo Night 和快捷键热加载继续生效。
 - SQL 支持 `lua/database/` 下的 editor、completion、dm_completion、bound_query，以及 `scripts/grip_complete.py` 和 `snippets/sql.json`。已打开的 SQL 窗口会更新按键。补全源和脚本更新后，下次请求会重新读取目录。临时查询和参数 Buffer 无需关闭。
+- 修改 `ui/plugins/snacks.lua` 会重绘缩进线和代码块边界。选择器和主页的选项在下次打开时读取。Noice 支持调整参数提示的自动弹出。Tree-sitter 上下文、文本对象和 Flash 支持刷新选项。
+- 修改 `lua/language/*.lua` 时，已启用的对应语言服务会重新连接，其他服务保持运行。rust-analyzer 由 rustaceanvim 接管，修改 `language/plugins/rustaceanvim.lua` 可推送工作区设置。启动命令等初始化参数需要重启服务。
+- 已安装 nvim-dap 时，调试期间暂不重建界面，结束调试后再保存一次 `language/plugins/dap.lua`。尚未加载的插件会在首次使用时读取新选项。新增依赖、加载条件和不支持重复初始化的插件仍需重启。
+- 项目运行、参数、会话、文本编辑、格式化、编码和导航模块会更新已有快捷键。已运行的终端任务继续执行，下次调用使用新逻辑。
 - 热装载只处理已登记文件。新增插件、其他未登记模块仍需重启。达梦函数说明随 Rust 程序编译，更新二进制后需重启该服务。数据库对象变化时仍用目录刷新命令。
 
 ## 改哪一个文件
@@ -199,7 +203,7 @@ nvim --headless -i NONE '+luafile tests/smoke.lua' +qa!
 
 | 模块 | 主要检查 |
 | --- | --- |
-| config_reload | 保存、外部替换、失败恢复和事件去重 |
+| config_reload、reload_extra | 保存、外部替换、失败恢复和事件去重 |
 | runtime | 重复初始化、补全热加载和临时分屏 |
 | keymaps | 菜单注册、前缀冲突、等价按键和更新失败回滚 |
 | language | 服务器选择、缓冲区过滤和模拟解析器安装 |

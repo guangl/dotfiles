@@ -9,11 +9,46 @@ function M.setup()
     local name, overrides, package_name = dofile(file)
     vim.lsp.config(name, overrides)
     M.configured[name] = true
-    local entry = { name = name, package = package_name }
+    local entry = { name = name, package = package_name, file = vim.fs.basename(file), overrides = overrides }
     table.insert(M.list, entry)
     for _, ft in ipairs(vim.lsp.config[name].filetypes or {}) do
       M.explicit[ft] = entry
     end
+  end
+end
+
+-- 替换单个服务的覆盖项。不能用增量合并，否则删除的设置会继续生效。
+function M.reload(file)
+  local name, opts, pkg = dofile(file)
+  local entry
+  for _, current in ipairs(M.list) do
+    if current.file == vim.fs.basename(file) then entry = current end
+  end
+  assert(entry and entry.name == name, "新增或更名的语言服务需要重启")
+  assert(type(opts) == "table" and type(pkg) == "string", "语言服务声明无效")
+  local ok, types = pcall(function()
+    vim.lsp.config[name] = opts
+    local cfg = vim.lsp.config[name]
+    assert(type(cfg.cmd) == "function" or (vim.islist(cfg.cmd) and type(cfg.cmd[1]) == "string"),
+      "缺少语言服务命令")
+    assert(type(cfg.filetypes) == "table" and vim.islist(cfg.filetypes), "文件类型列表无效")
+    assert(type(cfg.settings or {}) == "table", "语言服务设置无效")
+    for _, ft in ipairs(cfg.filetypes) do
+      assert(type(ft) == "string" and (not M.explicit[ft] or M.explicit[ft] == entry),
+        "文件类型无效或与其他服务冲突")
+    end
+    return cfg.filetypes
+  end)
+  if not ok then vim.lsp.config[name] = entry.overrides; error(types) end
+  for ft, current in pairs(M.explicit) do
+    if current == entry then M.explicit[ft] = nil end
+  end
+  for _, ft in ipairs(types) do M.explicit[ft] = entry end
+  entry.package, entry.overrides = pkg, opts
+  -- rust-analyzer 的客户端由 rustaceanvim 管理，不能在这里再启动一个。
+  if name ~= "rust_analyzer" and vim.lsp.is_enabled(name) then
+    vim.lsp.enable(name, false)
+    vim.lsp.enable(name)
   end
 end
 

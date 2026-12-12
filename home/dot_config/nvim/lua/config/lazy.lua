@@ -39,7 +39,8 @@ end
 function M.setup()
   if started then return end
   bootstrap()
-  require("lazy").setup({ root = root, spec = plugin_specs() })
+  -- 保存通知由 config.reload 统一给出，保留 lazy 对插件声明的重新索引。
+  require("lazy").setup({ root = root, spec = plugin_specs(), change_detection = { notify = false } })
   started = true
 end
 
