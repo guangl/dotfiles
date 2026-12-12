@@ -1,3 +1,4 @@
+-- 空格 t 分组。标签页导航和关闭操作以整页为单位。编号跳转由顶部标签栏提供。
 local maps = {
   { "n", "<cmd>tabnew<cr>", desc = "新建空白标签页" },
   { "h", "<cmd>tabprevious<cr>", desc = "上一个标签页" },

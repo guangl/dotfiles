@@ -1,4 +1,7 @@
+sourceDir = {{ .chezmoi.workingTree | quote }}
+
 [data]
+localExcludes = {{ get . "localExcludes" | default (list) | toJson }}
 hostname_role = {{ promptStringOnce . "hostname_role" "Hostname role (e.g. macbook_air, work_pc)" | quote }}
 email = {{ promptStringOnce . "email" "Email" | quote }}
 

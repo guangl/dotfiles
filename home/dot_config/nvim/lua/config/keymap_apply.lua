@@ -1,3 +1,4 @@
+-- 把声明转换为实际按键。remap 决定目标按键能否继续触发插件映射，更新时按映射 ID 区分保留和删除的条目。
 local function set(map)
   vim.keymap.set(map.mode, map.lhs, map.rhs, { desc = map.desc, silent = true, remap = map.remap })
 end

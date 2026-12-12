@@ -1,3 +1,4 @@
+-- 空格 d e 分组。仅在可视模式处理逐行值。菜单只选择输出形式，引号和逗号由 database/values.lua 统一生成。
 local sql = require("database.values").action
 return {
   { "i", sql("in"), mode = "x", desc = "生成 IN 条件" },

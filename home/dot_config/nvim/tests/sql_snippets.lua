@@ -1,3 +1,4 @@
+-- 按 SQL 文件类型展开模板，检查生成的语句及达梦视图名中的美元符号是否原样保留。
 return function()
   local sources = require("blink.cmp.config").sources
   assert(not vim.tbl_contains(sources.default, "snippets"))

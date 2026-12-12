@@ -1,3 +1,4 @@
+-- 热加载时保留插件持有的配置表引用。先验证新声明，再按变化范围更新按键、菜单和签名监听。
 local M = {}
 local api = vim.api
 local listening = {}
@@ -149,6 +150,7 @@ local function listen_modes(live)
   end
 end
 
+-- 监听器只需安装一次，关闭功能时停用触发器并收起已显示的提示。
 local function refresh_signature(live)
   if not live.signature.enabled then
     live.signature.trigger.enabled = false

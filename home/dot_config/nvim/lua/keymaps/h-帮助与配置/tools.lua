@@ -1,3 +1,4 @@
+-- 空格 h 分组。集中放置配置入口及插件、语言工具的管理命令，安装工具与打开配置文件是独立操作。
 return {
   { "i", "<cmd>NvimInstall<cr>", desc = "安装配置所需工具" },
   { "e", "<cmd>EditConfig<cr>", desc = "打开配置入口" },

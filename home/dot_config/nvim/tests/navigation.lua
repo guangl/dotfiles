@@ -1,3 +1,4 @@
+-- 检查导航命令、数据库文件和项目路径的打开方式，使用临时目录隔离测试文件。
 local api, fn = vim.api, vim.fn
 local open = require("files.open")
 

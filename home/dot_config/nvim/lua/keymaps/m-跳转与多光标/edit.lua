@@ -1,3 +1,4 @@
+-- 空格 m 分组。区分按匹配文本添加光标和按相邻行添加光标。全部匹配会一次扩大编辑范围。
 local actions = {
   { "n", "MultipleCursorsAddJumpNextMatch", "添加光标并跳到下一处匹配" },
   { "a", "MultipleCursorsAddMatches", "在当前文件的全部匹配处添加光标" },

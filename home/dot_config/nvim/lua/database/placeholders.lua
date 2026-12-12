@@ -1,3 +1,4 @@
+-- 扫描各方言的绑定标记。跳过注释、字符串和带引号的标识符，避免把正文里的问号计作参数。
 local M = {}
 
 function M.kind(url)
@@ -8,6 +9,7 @@ function M.kind(url)
   end
 end
 
+-- PostgreSQL 的问号也可能是 JSON 运算符，需要结合相邻字符和前一个词判断。
 local function json_operator(sql, i)
   if sql:sub(i + 1, i + 1):match("[|&]") or sql:sub(i - 1, i - 1) == "@" then return true end
   local before = sql:sub(1, i - 1):match("(%S+)%s*$") or ""

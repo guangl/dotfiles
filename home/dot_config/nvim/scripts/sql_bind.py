@@ -1,3 +1,4 @@
+# 每个进程只执行一次请求。连接信息和绑定值随标准输入传递，标准输出保留给调用方解析 JSON。
 """One query per process. Connection details and values arrive only on stdin."""
 import json
 import os
@@ -7,6 +8,7 @@ from contextlib import closing
 from urllib.parse import unquote, urlsplit
 
 
+# 将 Grip 自动生成的计数、别名和分页外层语句改写为 Oracle 可接受的形式。
 def oracle_sql(sql):
     # Grip wraps raw queries for pagination and counting.
     sql = re.sub(r"^SELECT COUNT\(\*\) AS _grip_count FROM ", "SELECT COUNT(*) AS grip_count FROM ", sql)
@@ -20,6 +22,7 @@ def oracle_sql(sql):
     return sql
 
 
+# 各驱动使用不同的占位符规则，参数值始终独立交给驱动绑定，避免自行拼接 SQL。
 def query(req):
     kind, url, sql, args = (req[k] for k in ("kind", "url", "sql", "values"))
     password = req.get("password")
@@ -66,6 +69,7 @@ def query(req):
     raise ValueError("未知数据库类型")
 
 
+# 普通查询多读一行以判断是否截断。目录读取需要完整列表，执行计划则保留原有换行。
 def rows(cursor, plan=False, catalog=False):
     columns = [col[0] for col in cursor.description]
     data = cursor.fetchall() if catalog else cursor.fetchmany(201)
@@ -81,6 +85,7 @@ def rows(cursor, plan=False, catalog=False):
             "truncated": not catalog and len(data) > 200}
 
 
+# 驱动错误转换成 JSON 返回，调用方可在同一入口处理执行失败和成功结果。
 if __name__ == "__main__":
     try:
         result = query(json.load(sys.stdin))

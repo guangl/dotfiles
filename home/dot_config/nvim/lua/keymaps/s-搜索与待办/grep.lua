@@ -1,3 +1,4 @@
+-- 空格 s 分组。按当前文件、项目正文或光标下的词选择搜索范围。大文件走原生搜索以减少内存占用。
 local snacks = require("snacks")
 
 local function lines()

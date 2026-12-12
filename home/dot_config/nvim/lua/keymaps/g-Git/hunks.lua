@@ -1,3 +1,4 @@
+-- 空格 g 分组。以 Git 改动块为单位导航、预览和更新暂存区。操作前检查当前文件是否已挂载 Gitsigns。
 local function hunk(action)
   return function()
     if not vim.b.gitsigns_status_dict then

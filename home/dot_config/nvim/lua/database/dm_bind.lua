@@ -1,3 +1,4 @@
+-- 管理参数分屏的生命周期。参数按驱动要求排列，提交时核对原查询和连接，避免把旧参数用于新语句。
 local api = vim.api
 local M = {}
 
@@ -67,6 +68,7 @@ end
 local function warn(message) vim.notify(message, vim.log.levels.WARN, { title = "SQL 参数" }) end
 
 -- 参数只按连接和语句恢复，文件名中不包含连接信息和 SQL 原文。
+-- 自动记忆的参数按连接和查询隔离。参数文件含明文值，写入时限制访问权限。
 local function save_params(buf)
   local path = vim.b[buf].dm_param_path
   local tick = api.nvim_buf_get_changedtick(buf)
@@ -132,6 +134,7 @@ local function edit_params(sql, url, n, run, ready)
     vim.b[buf].dm_query = nil
     load_params(buf, sql, url)
   end
+  -- 离开插入模式和显式提交可能先后触发，同一轮参数只能提交一次。
   local function submit()
     if not api.nvim_win_is_valid(win) or api.nvim_win_get_buf(win) ~= owner
       or not unchanged() or vim.b[owner].dm_param_buf ~= buf then

@@ -1,3 +1,4 @@
+-- 空格 d 分组。连接和查询窗口交给 Grip。执行只面向选区，格式化则按当前模式选择全文或选区。
 local actions = require("database.actions")
 return {
   { "c", "<cmd>GripConnect<cr>", desc = "选择数据库连接" },

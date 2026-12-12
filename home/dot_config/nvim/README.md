@@ -76,6 +76,12 @@
 
 **Grip 数据库**　空格 d c（`:GripConnect`）选择已配置的连接。空格 d q 打开查询窗口，或在 SQL 文件中用 v/V 选中 SQL 后按空格 d r。使用当前 Grip 连接，执行前请核对目标。
 
+**Grip 函数和对象补全**　在 SQL 或 PL/SQL 编辑区，优先使用当前 Buffer 的 `b:db`，再使用 Grip 全局连接。插入模式输入 `subs`，用 Ctrl+n / Ctrl+p 选择函数并查看签名、用途和示例。输入左括号或逗号显示参数提示，Ctrl+s 手动查看。用 `SELECT t. FROM 表名 t` 测试别名列。复杂 SQL 建议显式指定列别名。
+
+- DuckDB、PostgreSQL、Oracle 使用独立的 Grip 补全源。首次进入插入模式时后台读取目录，最多缓存三个连接。对象变更后执行 `:GripRefreshCompletion`。需密码的连接先成功执行一次使用绑定驱动的查询，补全不会主动询问密码。SQL 文本只在本机解析，解析范围为光标前后各 300 行。
+- DuckDB 和 PostgreSQL 可显示数据库原生说明，常见内置函数优先显示中文。Oracle 使用本地常用函数说明。重载按参数数量提示，不推断表达式类型。缺少说明的函数只列出可用签名。
+- 达梦连接单独启动 `~/.local/bin/dm-lsp`。默认提供离线内置函数。读取在线对象需要启动 Neovim 前提供与连接一致的 `DM_LSP_HOST`、`DM_LSP_PORT`、`DM_LSP_USER`、`DM_LSP_PASSWORD`，不读取 Grip 密码。手动加载独立版 nvim.lua 的会话请专用于达梦。
+
 **SQL 参数绑定**　在已连接达梦、DuckDB、PostgreSQL 或 Oracle 的 SQL 窗口选中含参数占位符的 SELECT，按 `空格 d r`。Grip 查询面板的执行键也支持自动打开参数分屏。字符串、双引号标识符和注释里的问号会跳过。
 
 首次执行时，SQL 编辑区右侧会打开参数 Buffer 并进入插入模式。每行一个值，按 `Esc` 退出插入模式即完成输入。参数数量正确时自动回到编辑区执行一次，也可用 `Ctrl+s` 提交。数量不符时留在分屏中修改。普通模式按 `q` 关闭分屏。参数按连接和 SQL 分开保存在 `stdpath("state")/sql-params`，仅当前用户可读写，内容为明文。重新打开时自动回填，分屏仍打开时重复执行同一条 SQL 会直接使用当前值。手动通过 `空格 d p` 选择的 Buffer 不参与自动保存。
@@ -93,7 +99,7 @@
 
 DuckDB、PostgreSQL 的带参查询和 Oracle 查询通过独立 Python 进程执行，每次新建连接，无法共享临时表或会话设置。DuckDB 文件只读打开。Oracle 使用服务名连接，分页语法需要 12c 及以上版本。Oracle 和需要密码的 PostgreSQL 带参查询使用隐藏输入，手动输入的密码只在当前 Neovim 进程中复用。普通 Grip 窗口中的 DuckDB 和 PostgreSQL 无参查询继续使用原生适配器。
 
-重建驱动环境可运行 `uv venv --python 3.13 ~/.local/share/nvim/sql-bind`，再运行 `uv pip install --python ~/.local/share/nvim/sql-bind/bin/python duckdb 'psycopg[binary]>=3.2' oracledb`。
+重建驱动环境可运行 `uv venv --python 3.13 ~/.local/share/nvim/sql-bind`，再运行 `uv pip install --python ~/.local/share/nvim/sql-bind/bin/python duckdb 'psycopg[binary]>=3.2' oracledb 'sqlglot==30.40.0'`。
 
 **达梦参数**　普通模式按 `空格 d l` 或对以 PARAMS 开头的参数记录运行 `:Format`，结果会复制到剪贴板并显示在临时分屏中，原文件保持不变。关闭分屏后结果缓冲区会清除。选中完整记录再按 `空格 d l` 只复制结果，支持带时间戳的日志前缀。两种方式都保留参数值内的换行。
 
@@ -145,6 +151,14 @@ DuckDB、PostgreSQL 的带参查询和 Oracle 查询通过独立 Python 进程�
 - 主页和命令共用 `files/navigation.lua` 中的八个入口。新增入口时在这里定义按键、标题和动作，主页与命令会一起更新。
 - 语言工具只处理已加载的普通文件，跳过 bigfile。手动安装和打开文件时触发的 Tree-sitter 安装共用队列，同一个解析器只安装一次。
 
+## 配置热装载
+
+在 Neovim 内保存立即生效。其他编辑器保存或替换文件后，目录监听会合并短时间内的重复事件。同一份内容只应用一次。出现“重载失败”时先修正报错再保存。Lua 初始化失败会尝试恢复旧事件组，脚本语法或导入失败时保留正在工作的补全进程。
+
+- 可直接重载 `lua/config/` 下的 options、commands、reload，以及 ui/statusline、ui/tabline、files/open、files/save、editor/log 对应的 Lua 文件。原有 blink.cmp、mini.pairs、Tokyo Night 和快捷键热加载继续生效。
+- SQL 支持 `lua/database/` 下的 editor、completion、dm_completion、bound_query，以及 `scripts/grip_complete.py` 和 `snippets/sql.json`。已打开的 SQL 窗口会更新按键。补全源和脚本更新后，下次请求会重新读取目录。临时查询和参数 Buffer 无需关闭。
+- 热装载只处理已登记文件。新增插件、其他未登记模块仍需重启。达梦函数说明随 Rust 程序编译，更新二进制后需重启该服务。数据库对象变化时仍用目录刷新命令。
+
 ## 改哪一个文件
 
 下表路径都相对于 ~/.config/nvim/lua/。每个功能自己的 plugins/ 目录放 lazy.nvim 插件声明，一个插件一个文件。新文件会在下次启动时被发现。
@@ -185,6 +199,7 @@ nvim --headless -i NONE '+luafile tests/smoke.lua' +qa!
 
 | 模块 | 主要检查 |
 | --- | --- |
+| config_reload | 保存、外部替换、失败恢复和事件去重 |
 | runtime | 重复初始化、补全热加载和临时分屏 |
 | keymaps | 菜单注册、前缀冲突、等价按键和更新失败回滚 |
 | language | 服务器选择、缓冲区过滤和模拟解析器安装 |

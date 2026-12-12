@@ -1,3 +1,4 @@
+-- 在 Neovim 内启动 Yazi 浏览目录。初始化时关闭内置目录浏览入口，文件打开策略与其他选择器共用。
 local open = require("files.open")
 
 return {

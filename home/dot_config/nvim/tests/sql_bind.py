@@ -1,3 +1,4 @@
+# 模拟 Oracle 游标核对分页和绑定参数，用内存 DuckDB 验证特殊字符作为普通值传入。
 """Run with ~/.local/share/nvim/sql-bind/bin/python -B tests/sql_bind.py."""
 from pathlib import Path
 from runpy import run_path

@@ -1,3 +1,4 @@
+-- 通过本机 nvim-dameng 驱动执行达梦查询。密码和 SQL 走标准输入，主机、端口和用户名单独传递。
 local M = {}
 local passwords = {}
 
@@ -19,6 +20,7 @@ function M.query(sql, url)
     local values, err = bind.values(n)
     if not values then return nil, err end
     cmd[2] = "--bind"
+    -- 同一占位符可能多次出现，按语句中的出现顺序重新排列绑定值。
     local params = {}
     for i, row in ipairs(order) do params[i] = values[row] end
     sql = vim.json.encode({ query, params })
@@ -35,6 +37,7 @@ function M.query(sql, url)
       env = { DM_HOST = host, DM_PORT = port, DM_USER = user },
       stdin = password .. "\n" .. sql,
     })
+  -- 本次连接或查询失败后清除缓存，下一次连接可以重新输入密码。
   if code ~= 0 then
     passwords[url] = nil
     return nil, code == 124 and "达梦查询超时" or vim.trim(err)

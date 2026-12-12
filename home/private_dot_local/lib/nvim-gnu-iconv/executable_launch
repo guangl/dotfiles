@@ -1,0 +1,25 @@
+#!/bin/zsh -f
+set -eu
+root=$HOME/.local/lib/nvim-gnu-iconv
+source_bin=/opt/homebrew/bin/nvim
+gnu=/opt/homebrew/opt/libiconv/lib/libiconv.2.dylib
+target=$root/bin/nvim
+mkdir -p "$root/bin"
+if [[ ! -x $target || ! -f $root/bin/bridge.dylib || $source_bin -nt $target || $gnu -nt $target || $root/bridge.c -nt $target || $root/launch -nt $target || ! $root/original -ef $source_bin ]]; then
+  stage=$(mktemp -d "$root/build.XXXXXX")
+  trap 'rm -f "$stage"/{nvim,bridge.dylib,original}; rmdir "$stage"' EXIT
+  /usr/bin/clang -O2 -dynamiclib -install_name @executable_path/bridge.dylib "$root/bridge.c" "$gnu" -o "$stage/bridge.dylib"
+  cp "$source_bin" "$stage/nvim"
+  /usr/bin/install_name_tool -change /usr/lib/libiconv.2.dylib @executable_path/bridge.dylib "$stage/nvim"
+  /usr/bin/codesign -fs - "$stage/nvim"
+  VIMRUNTIME=/opt/homebrew/opt/neovim/share/nvim/runtime "$stage/nvim" -u NONE -i NONE --headless \
+    '+lua if vim.fn.iconv("𠀀","utf-8","gb18030") ~= string.char(149,50,130,54) then vim.cmd("cquit 1") end' +qa
+  ln -s "${source_bin:A}" "$stage/original"
+  mv -f "$stage/bridge.dylib" "$root/bin/"
+  mv -f "$stage/nvim" "$target"
+  mv -f "$stage/original" "$root/original"
+  rmdir "$stage"
+  trap - EXIT
+fi
+export VIMRUNTIME=${VIMRUNTIME:-/opt/homebrew/opt/neovim/share/nvim/runtime}
+exec "$target" "$@"

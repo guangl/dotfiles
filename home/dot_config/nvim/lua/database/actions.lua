@@ -1,3 +1,4 @@
+-- SQL 命令和快捷键共用这里的入口。执行选区和格式化走不同路径，格式化不会向数据库提交语句。
 local api, levels = vim.api, vim.log.levels
 local selection = require("editor.selection")
 local encoding = require("files.encoding")
@@ -20,6 +21,7 @@ function M.new()
   vim.bo.filetype = "sql"
 end
 
+-- 只读取当前可视选区，所选语句的参数处理由绑定模块接管。
 function M.run_selection()
   local lines = selection.read(true)
   if not lines then return end

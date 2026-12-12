@@ -1,3 +1,4 @@
+// 固定 INI 格式化插件的版本。更新地址时需要同时核对插件支持的文件类型和格式化结果。
 {
   "plugins": ["https://plugins.dprint.dev/ini-0.2.0.wasm"]
 }

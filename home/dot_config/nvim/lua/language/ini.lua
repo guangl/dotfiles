@@ -1,3 +1,4 @@
+-- 将 INI 文件交给 dprint。随配置提供的插件声明在同级 dprint-ini 目录中。
 -- 仅为普通 INI 启用 dprint；优先使用项目配置。
 return "dprint_ini", {
   cmd = { "dprint", "lsp" },

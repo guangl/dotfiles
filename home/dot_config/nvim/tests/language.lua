@@ -1,3 +1,4 @@
+-- 检查显式语言服务、文件类型筛选和解析器选择，避免自动发现覆盖手动指定的配置。
 local api = vim.api
 
 local function check_servers()

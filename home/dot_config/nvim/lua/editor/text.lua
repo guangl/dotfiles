@@ -1,3 +1,4 @@
+-- 按行排序或去重时保留行作为处理单位，去重保留第一次出现的内容。
 local M = {}
 local selection = require("editor.selection")
 local api = vim.api

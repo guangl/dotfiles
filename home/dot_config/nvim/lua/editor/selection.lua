@@ -1,3 +1,4 @@
+-- 统一处理可视模式的选区边界。读取和替换共用范围计算，避免多字节字符被截断。
 local M = {}
 local api, fn = vim.api, vim.fn
 local snapshot = require("editor.buffer").snapshot

@@ -1,3 +1,4 @@
+-- 检查搜索框的局部回车映射能否保留，并验证 Lua 表内换行时的括号展开和缩进。
 local api = vim.api
 local buf = api.nvim_create_buf(false, true)
 api.nvim_buf_call(buf, function()

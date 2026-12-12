@@ -1,3 +1,4 @@
+-- 按关键字或线程查找日志，用 Quickfix 汇总命中行。导出和上下文查看沿用对应的文件位置。
 local function keyword(text)
   -- 搜索原文，同时避免 Snacks 把关键词中的「 -- 」解释成额外的 rg 参数。
   return vim.fn.escape(text, [=[\.^$|?*+()[]{}-]=])

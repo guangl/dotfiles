@@ -1,3 +1,4 @@
+-- 根据项目标记选择根目录及运行、测试命令。Node 包管理器与 Python 解释器的选择在这里集中维护。
 local M = {}
 
 local function has(root, name)

@@ -1,3 +1,4 @@
+-- 建立文件类型到语言服务的映射。区分服务名、启动命令和 Mason 包名，三者不一定相同。
 local M = { explicit = {}, configured = {}, list = {} }
 
 -- 语言文件只声明对 nvim-lspconfig 的覆盖，合并后再建立文件类型索引。

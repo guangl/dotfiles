@@ -1,3 +1,4 @@
+-- 在临时项目中保存和恢复布局，验证无效文件过滤和未保存内容保护。
 local api, fn = vim.api, vim.fn
 local session = require("project.session")
 local util = require("resession.util")

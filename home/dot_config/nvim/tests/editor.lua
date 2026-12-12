@@ -1,3 +1,4 @@
+-- 检查编辑动作对光标、参数文本和时间戳的处理，验证替换后的实际内容。
 local api = vim.api
 
 local function check_cursor_and_params()

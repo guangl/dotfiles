@@ -1,3 +1,4 @@
+-- 每个 DuckDB 查询标签维护自己的编辑区、对象列表和结果窗口。查询走只读连接，草稿按数据库和标签区分。
 local M = {}
 local api, fn = vim.api, vim.fn
 local bind = require("database.dm_bind")
@@ -7,6 +8,7 @@ local function query(sql, url, catalog)
   return grip.query(sql, url, { workspace = true, catalog = catalog })
 end
 
+-- 按词法标记定位光标所在的语句，避免在字符串内部的分号处分割。
 local function statement()
   local pos = api.nvim_win_get_cursor(0)
   local offset = api.nvim_buf_get_offset(0, pos[1] - 1) + pos[2] + 1
@@ -71,6 +73,7 @@ local function panel(title, command)
   return buf
 end
 
+-- 临时查询没有普通文件路径，单独保存草稿以便重开数据库时恢复。
 local function draft(buf, url)
   local dir = fn.stdpath("state") .. "/sql-drafts"
   local path = dir .. "/" .. fn.sha256(url) .. ".sql"
@@ -211,6 +214,7 @@ function M.open(path, new_tab, number, file)
       vim.notify("表列表  回车预览 · i 插入查询\nSQL  Ctrl-Enter 执行 · 空格 d f 格式化 · 空格 d q e 计划\n空格 d q n 新查询 · Ctrl-h/j/k/l 切换窗口 · 编辑区 q 关闭", vim.log.levels.INFO)
     end, "DuckDB 帮助")
   end
+  -- 清理这一组面板时保留其他查询标签和它们各自的结果。
   local function close_panels()
     if save then save() end
     for _, id in ipairs(api.nvim_tabpage_list_wins(0)) do

@@ -1,3 +1,4 @@
+-- 将 Rust 工具生成的命令和参数传给 Snacks 终端，保留运行目录及环境变量。
 -- 选定的目标按命令、目录和环境复用浮窗，与整个项目的运行和测试分开。
 local executor = {
   execute_command = function(cmd, args, cwd, opts)

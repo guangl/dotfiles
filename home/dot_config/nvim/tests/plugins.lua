@@ -1,3 +1,4 @@
+-- 检查插件配置和 Quickfix 的实际行为，覆盖结果列表的编辑限制。
 local api, fn = vim.api, vim.fn
 
 local function check_plugins()

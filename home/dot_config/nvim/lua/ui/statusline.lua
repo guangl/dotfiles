@@ -1,3 +1,4 @@
+-- 由事件更新文件大小、诊断和语言服务状态，绘制时按窗口宽度选择需要展示的信息。
 local M = {}
 local api, fn = vim.api, vim.fn
 
@@ -97,6 +98,7 @@ local function filename(buf, bo)
 end
 
 -- 保留末尾的文件名和扩展名，以显示宽度为准，不切断中文字符。
+-- 在有限的显示宽度内安排字段，终端列宽与 UTF-8 字节数可能不同。
 local function fit(text, width)
   text = fn.strtrans(text)
   if fn.strdisplaywidth(text) <= width then return text end

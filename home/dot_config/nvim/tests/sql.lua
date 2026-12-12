@@ -1,3 +1,4 @@
+-- 检查 SQL 编辑映射、格式化、参数绑定和连接处理。模拟驱动时检查传入的数据而非执行真实查询。
 local api, fn = vim.api, vim.fn
 local encoding = require("files.encoding")
 

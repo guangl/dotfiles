@@ -1,3 +1,4 @@
+-- 顶部上下文最多占三行，窗口高度不足十四行时隐藏，为正文保留空间。
 return {
   "nvim-treesitter/nvim-treesitter-context",
   event = { "BufReadPost", "BufNewFile" },

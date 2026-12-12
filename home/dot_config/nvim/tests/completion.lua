@@ -1,3 +1,4 @@
+-- 检查补全热加载的可逆性。反复切换配置后监听器数量应保持稳定，无效声明不能覆盖当前设置。
 -- 用临时插件声明模拟保存、删除选项和校验失败，绝不改动实际配置。
 return function(dir)
   local reload = require("editor.blink_reload").reload

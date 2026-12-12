@@ -1,3 +1,4 @@
+-- 监听快捷键目录并刷新 which-key 菜单。目录变化和按键注册分开处理，菜单插件稍后加载也能使用按键。
 local M = {}
 local read_maps = require("config.keymap_loader")
 local apply = require("config.keymap_apply")
@@ -22,6 +23,7 @@ local function reload()
   if not ok then vim.notify(tostring(err), vim.log.levels.ERROR, { title = "快捷键加载失败" }) end
 end
 
+-- 目录结构也决定分组，新增或移动文件时需要重新读取按键定义。
 local function watch_directory(group)
   local watcher, watch_err = vim.uv.new_fs_event()
   local timer, timer_err = vim.uv.new_timer()

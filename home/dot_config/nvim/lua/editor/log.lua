@@ -1,3 +1,4 @@
+-- 日志高亮和阅读模式可以分别切换。阅读模式暂时限制修改及高亮列数，退出后恢复原选项。
 local M = {}
 
 function M.highlight()
@@ -9,6 +10,7 @@ function M.highlight()
   end
 end
 
+-- 只在首次进入时保存原选项，重复读取日志不会把临时的只读状态当成初始值。
 local function enable_reading()
   if not vim.b.log_options then
     vim.b.log_options = { ro = vim.bo.readonly, ma = vim.bo.modifiable, limit = vim.bo.synmaxcol }

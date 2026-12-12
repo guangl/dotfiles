@@ -1,3 +1,4 @@
+-- 把插件安装到独立的 lazy-personal 目录。首次启动才下载管理器，后续启动直接加入运行路径。
 local M = {}
 local started = false
 local root = vim.fn.stdpath("data") .. "/lazy-personal"
@@ -30,6 +31,7 @@ local function plugin_specs()
       specs[#specs + 1] = { import = feature .. ".plugins" }
     end
   end
+  -- 固定导入顺序，避免文件系统枚举顺序改变插件合并结果。
   table.sort(specs, function(a, b) return a.import < b.import end)
   return specs
 end

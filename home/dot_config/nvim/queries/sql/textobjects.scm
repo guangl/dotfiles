@@ -1,3 +1,4 @@
+; SQL 文本对象的捕获名与 Lua 映射对应。inner 选择内部内容，outer 额外包含操作所需的边界。
 ; 分号与 statement 同级。选整条语句时带上分号，选内部时保留原分隔符。
 (program
   (statement) @block.inner @block.outer

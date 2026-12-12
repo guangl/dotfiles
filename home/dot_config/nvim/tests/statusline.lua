@@ -1,3 +1,4 @@
+-- 以不同窗口宽度渲染状态栏，检查哪些字段应保留、缩短或隐藏。
 local api = vim.api
 local status = require("ui.statusline")
 

@@ -1,3 +1,4 @@
+-- 从达梦日志的 PARAMS 记录恢复参数边界，保留多行值。复制选区和提取到分屏共用解析规则。
 local M = {}
 local header = "PARAMS%s*%(%s*SEQNO%s*,%s*TYPE%s*,%s*DATA%s*%)%s*=%s*{%s*"
 local nonblank = vim.regex([=[[^[:space:]]]=])
@@ -14,6 +15,7 @@ end
 function M.parse(text, allow_prefix, typed_null)
   local values = {}
   local pos = 1
+  -- 仅在当前位置匹配成功时移动游标，便于在解析引号值和普通值之间切换。
   local function consume(pattern)
     local _, last = text:find("^" .. pattern, pos)
     if not last then return false end

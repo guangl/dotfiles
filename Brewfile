@@ -89,7 +89,9 @@ brew "meson"
 # Open source relational database management system
 brew "mysql"
 # Ambitious Vim-fork focused on extensibility and agility
+brew "libiconv"
 brew "neovim"
+brew "tree-sitter-cli"
 # Development kit for the Java programming language
 brew "openjdk"
 # Swiss-army knife of markup format conversion
@@ -166,6 +168,7 @@ cask "font-fira-code"
 cask "font-fira-code-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 cask "font-lxgw-wenkai"
+cask "font-maple-mono-nf-cn"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
 # GPU-accelerated terminal emulator
@@ -222,3 +225,4 @@ cargo "dm-database-sqllog2db"
 uv "pynvim"
 npm "@deepseek-ai/dsh"
 npm "supathings-mcp"
+npm "sql-formatter"

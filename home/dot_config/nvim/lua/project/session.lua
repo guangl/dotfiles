@@ -1,3 +1,4 @@
+-- 只保存可重新打开的项目文件和窗口布局。恢复前检查未保存的编辑，排除临时面板和数据库缓冲区。
 local M = {}
 local api, fn = vim.api, vim.fn
 local sessions = require("resession")
@@ -32,6 +33,7 @@ local function readable(path)
   return stat and stat.type == "file" and stat.size <= 1.5 * 1024 * 1024 and fn.filereadable(path) == 1
 end
 
+-- 会话记录文件路径和布局，不保存编辑正文。跳过只存在于当前进程中的面板和临时查询。
 local function eligible(buf)
   local bo = vim.bo[buf]
   if not bo.buflisted or bo.buftype ~= "" or bo.filetype == "bigfile" or vim.b[buf].db then return end
@@ -149,6 +151,7 @@ local function history()
 end
 
 -- 只替换完全由本次恢复文件组成的旧标签，混有其他文件、终端或草稿的标签保留。
+-- 恢复前先确定哪些标签可以被替换，避免连带关闭其他项目的窗口。
 local function replaced_tabs(keep)
   return vim.tbl_filter(function(tab)
     for _, win in ipairs(api.nvim_tabpage_list_wins(tab)) do

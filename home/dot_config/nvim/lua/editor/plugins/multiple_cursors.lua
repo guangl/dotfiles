@@ -1,3 +1,4 @@
+-- 由添加光标的命令触发加载。单次跳到下一个匹配与一次选中全部匹配使用不同命令。
 return {
   "brenton-leighton/multiple-cursors.nvim",
   version = "*",

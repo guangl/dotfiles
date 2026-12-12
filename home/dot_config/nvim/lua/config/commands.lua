@@ -1,3 +1,4 @@
+-- 集中注册冒号命令。文件导航的参数和帮助文字取自同一份定义，新增导航命令时到 files/navigation.lua 修改。
 local M = {}
 local command = vim.api.nvim_create_user_command
 

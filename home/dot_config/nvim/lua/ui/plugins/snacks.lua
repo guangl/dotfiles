@@ -1,3 +1,4 @@
+-- 集中管理选择器、终端和图片预览。Markdown 的本地相对图片路径以当前文档所在目录为基准。
 local function resolve_image(file, src)
   if not file:match("%.md$") or src:match("^%a[%w+.-]*:") then return end
   local path = src
