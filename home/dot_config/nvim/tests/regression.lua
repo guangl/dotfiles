@@ -1,7 +1,7 @@
 -- 按固定顺序运行各测试模块。用受保护调用捕获失败，清理临时目录后再报告原始错误。
 -- 每个测试模块返回一个函数，接收本次运行专用的临时目录。
 local suites = {
-  "runtime", "config_reload", "reload_extra", "keymaps", "language", "navigation", "session", "encoding", "sql", "editor", "edit_safety", "completion",
+  "runtime", "config_reload", "reload_extra", "debugging", "keymaps", "language", "navigation", "session", "encoding", "sql", "editor", "edit_safety", "completion",
   "plugins", "log_search", "sql_snippets", "project_test",
   "textobjects", "statusline",
 }

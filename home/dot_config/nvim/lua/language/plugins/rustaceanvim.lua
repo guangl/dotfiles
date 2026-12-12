@@ -38,6 +38,28 @@ return {
         crate_test_executor = executor,
       },
 
+      -- 选择目标后再查找调试器，兼容 Xcode 和独立 Command Line Tools。
+      dap = {
+        autoload_configurations = false,
+        -- 直接由 LLDB 启动进程，避开 macOS 集成终端的 runInTerminal 握手超时。
+        configuration = {
+          type = "lldb",
+          name = "Rust LLDB",
+          request = "launch",
+          console = "internalConsole",
+          stopOnEntry = false,
+        },
+        adapter = function()
+          local command = vim.fn.exepath("lldb-dap")
+          if command == "" and vim.fn.executable("xcrun") == 1 then
+            local result = vim.system({ "xcrun", "--find", "lldb-dap" }, { text = true }):wait(3000)
+            if result.code == 0 then command = vim.trim(result.stdout) end
+          end
+          if command == "" or vim.fn.executable(command) ~= 1 then return false end
+          return { type = "executable", command = command, name = "lldb" }
+        end,
+      },
+
       server = {
         default_settings = {
           ["rust-analyzer"] = {

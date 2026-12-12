@@ -17,7 +17,8 @@ local function check()
   -- 在其他测试触发输入和文件事件前，检查空白启动没有提前加载功能插件。
   local plugins = require("lazy.core.config").plugins
   for _, name in ipairs({ "blink.cmp", "dadbod-grip.nvim", "nvim-ufo", "quicker.nvim",
-      "rainbow-delimiters.nvim", "todo-comments.nvim", "mini.align" }) do
+      "rainbow-delimiters.nvim", "todo-comments.nvim", "mini.align",
+      "nvim-dap", "nvim-dap-ui", "nvim-dap-virtual-text", "nvim-nio" }) do
     assert(not plugins[name]._.loaded, "空白启动提前加载了 " .. name)
   end
   for _, name in ipairs({ "GripConnect", "GripQuery", "UfoInspect", "BlinkCmp", "TodoQuickFix" }) do
