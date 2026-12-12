@@ -23,6 +23,7 @@ return {
   { "p", profile("edit"), desc = "编辑当前运行参数" },
   { "x", profile("delete"), desc = "删除参数配置" },
   { "c", rust("runnables"), desc = "选择 Rust 运行目标" },
+  { "F", rust(project.flamegraph), desc = "运行并打开 Rust 火焰图" },
   { "t", rust(project.test), desc = "浮窗运行 Rust 项目测试" },
   { "T", rust("testables"), desc = "选择测试目标" },
   { "m", rust("expandMacro"), desc = "展开宏" },

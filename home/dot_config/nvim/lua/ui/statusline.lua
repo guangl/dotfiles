@@ -87,6 +87,7 @@ local function filename(buf, bo)
   local path = api.nvim_buf_get_name(buf)
   if bo.buftype == "terminal" then
     local task = vim.b[buf].run_project_task
+    if task == "flamegraph" then return "Rust 火焰图" end
     return task == "test" and "项目测试" or task == "run" and "项目运行" or "Shell"
   end
   if vim.b[buf].duckdb_title then return vim.b[buf].duckdb_title end

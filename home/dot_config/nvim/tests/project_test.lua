@@ -86,6 +86,18 @@ local function check_terminals(root)
     fn.jobwait = function() return { 0 } end
     project.test()
     assert(#opened == 3 and opened[2].closed and not opened[1].closed)
+    fn.writefile({}, root .. "/Cargo.toml")
+    local rust = require("project.rust_args")
+    local original = rust.command
+    rust.command = function() return { "cargo", "run", "--", "--input", "日志 01", "", "$HOME" } end
+    local ok, err = pcall(project.flamegraph)
+    rust.command = original
+    assert(ok, err)
+    assert(vim.deep_equal(opened[4].args, {
+      fn.expand("~/.local/bin/dev-env"), "rust-flamegraph", "--", "--input", "日志 01", "", "$HOME",
+    }))
+    assert(opened[4].opts.count ~= opened[1].opts.count and opened[4].opts.count ~= opened[2].opts.count)
+    assert(type(fn.maparg("<leader>rF", "n", false, true).callback) == "function")
   end
   local ok, err = pcall(api.nvim_buf_call, buffer(), check)
   package.loaded.snacks, vim.ui.input, fn.jobwait = snacks, input, jobwait

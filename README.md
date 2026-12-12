@@ -122,6 +122,8 @@ The capture script does not copy the chezmoi config back into Git.
 | `dev-env startup` | Record Neovim startup stages and benchmark headless startup with Hyperfine. |
 | `dev-env bench ./target/release/my-app --help` | Run one warmup and five measurements. Use only repeatable commands without side effects. |
 | `dev-env profile ./target/release/my-app` | Run once. Measure wall time, user and system CPU time and peak RSS. Sample the launched process for up to five seconds. |
+| `dev-env flamegraph ./target/release/my-app` | Profile once and open the SVG in Safari as soon as sampling finishes. |
+| `dev-env rust-flamegraph -- --input data.csv` | Build the selected Cargo binary with release optimizations and debug symbols, then run it once with the supplied arguments and open the graph. |
 
 Build Rust binaries with `CARGO_PROFILE_RELEASE_DEBUG=1 cargo build --release`
 for useful symbols. Profile the executable directly. The SVG shows sampled

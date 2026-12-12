@@ -1,7 +1,7 @@
 -- 按项目和任务类型管理浮动终端。运行与测试分开复用，隐藏终端时保留进程和输出。
 local M = {}
 local command = require("project.command")
-local labels = { run = "运行", test = "测试" }
+local labels = { run = "运行", test = "测试", flamegraph = "火焰图" }
 
 local function current_project()
   if vim.b.run_project_root then return vim.b.run_project_root, "" end
@@ -63,7 +63,7 @@ local function start(root, task, args, signature, profile)
   local terminal = require("snacks").terminal.open(args, {
     cwd = root,
     -- Snacks 按命令、目录和 count 区分终端。手动输入相同命令时也要保留两个窗口。
-    count = task == "test" and 2 or 1,
+    count = ({ run = 1, test = 2, flamegraph = 4 })[task],
     auto_close = false,
     win = M.window(labels[task] .. " · " .. vim.fs.basename(root) .. (profile and " · " .. profile or "")),
   })
@@ -75,9 +75,16 @@ end
 local function launch(task)
   local root, file = current_project()
   local args, profile, signature
-  if task == "run" and vim.fn.filereadable(root .. "/Cargo.toml") == 1 then
+  local cargo = vim.fn.filereadable(root .. "/Cargo.toml") == 1
+  if task == "flamegraph" and not cargo then return vim.notify("未找到 Cargo.toml") end
+  if (task == "run" or task == "flamegraph") and cargo then
     args, profile = require("project.rust_args").command(root)
     if not args then return end
+    if task == "flamegraph" then
+      -- 复用 cargo run -- 后的参数，采样实际二进制，避免把编译时间算在内。
+      args = vim.list_extend({ vim.fn.expand("~/.local/bin/dev-env"), "rust-flamegraph", "--" },
+        vim.list_slice(args, 4))
+    end
     signature = vim.json.encode(args)
   end
   if reuse(root, task, signature) then return end
@@ -92,5 +99,6 @@ end
 
 function M.run() launch("run") end
 function M.test() launch("test") end
+function M.flamegraph() launch("flamegraph") end
 
 return M

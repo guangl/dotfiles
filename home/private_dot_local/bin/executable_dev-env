@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Local macOS development checks and performance reports."""
 import argparse
+import json
 from datetime import date
 from pathlib import Path
 import os
@@ -86,10 +87,11 @@ def flamegraph(path):
         frame = [len(indent), int(count), label.split("  (in ")[0], []]
         (stack[-1][3] if stack else frames).append(frame)
         stack.append(frame)
-    if not frames:
+    if not frames or not any(frame[1] for frame in frames):
         return False
     rects = []
     total = sum(frame[1] for frame in frames)
+    # Place the root at the bottom. Count depth independently of sample's indentation.
     pending = [(frames, 0, 0)]
     height = 0
     while pending:
@@ -99,19 +101,70 @@ def flamegraph(path):
             width = 1200 * count / total
             title = html.escape(label)
             short = html.escape(label[:max(0, int(width / 7) - 1)])
-            rects.append(f'<g><title>{title} ({count})</title>'
-                         f'<rect x="{x}" y="{y}" width="{width}" height="17" fill="hsl({sum(map(ord,label))%45},90%,70%)" stroke="white"/>'
-                         f'<text x="{x+2}" y="{y+13}">{short}</text></g>')
+            rects.append((y, f'<g><title>{title} ({count}, {count / total:.1%})</title>'
+                         f'<rect x="{x}" y="0" width="{width}" height="17" fill="hsl({sum(map(ord,label))%45},90%,70%)" stroke="white"/>'
+                         f'<text x="{x+2}" y="13">{short}</text></g>'))
             if descendants:
                 pending.append((descendants, x, y + 18))
             x += width
     path.with_suffix(".svg").write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" font-family="monospace" font-size="11">'
-        + "".join(rects) + "</svg>")
+        + "<style>g:hover rect{stroke:#202030;stroke-width:2}text{pointer-events:none}</style>"
+        + "".join(f'<g transform="translate(0 {height-y-18})">{group}</g>' for y, group in rects)
+        + "</svg>")
     return True
 
 
-def profile(cmd):
+def rust_binary():
+    # Resolve Cargo's actual artifact path, including workspaces and custom target directories.
+    metadata = json.loads(subprocess.check_output(
+        ["cargo", "metadata", "--format-version=1", "--no-deps"]))
+    packages = [p for p in metadata["packages"] if p["id"] in metadata["workspace_members"]]
+    local = [p for p in packages if Path(p["manifest_path"]).resolve().parent == Path.cwd()]
+    targets = [(p["name"], t["name"]) for p in local or packages
+               for t in p["targets"] if "bin" in t["kind"]]
+    if not targets:
+        sys.exit("当前项目没有可运行的二进制目标。")
+    index = 0
+    if len(targets) > 1:
+        for i, (package, binary) in enumerate(targets, 1):
+            print(f"{i}. {package} / {binary}")
+        choice = input("选择采样目标（回车取消） ")
+        if not choice:
+            sys.exit(0)
+        if not choice.isdecimal() or not 1 <= int(choice) <= len(targets):
+            sys.exit("无效的目标编号")
+        index = int(choice) - 1
+    package, binary = targets[index]
+    cmd = ["cargo", "build", "--release", "--package", package, "--bin", binary,
+           "--message-format=json-render-diagnostics"]
+    executable = None
+    with subprocess.Popen(cmd, stdout=subprocess.PIPE, text=True,
+                          env=dict(os.environ, CARGO_PROFILE_RELEASE_DEBUG="1",
+                                   CARGO_PROFILE_RELEASE_STRIP="none")) as build:
+        for line in build.stdout:
+            msg = json.loads(line)
+            if (msg.get("reason") == "compiler-artifact" and msg.get("executable")
+                    and "bin" in msg["target"]["kind"] and msg["target"]["name"] == binary):
+                executable = msg["executable"]
+    if build.returncode:
+        sys.exit(build.returncode)
+    if not executable:
+        sys.exit("Cargo 没有返回可执行文件路径")
+    return executable
+
+
+def show_graph(sampler, stacks):
+    if sampler.wait() or not stacks.exists() or not flamegraph(stacks):
+        print("未采集到调用栈，请查看 sample.log。短任务请增加工作量。", file=sys.stderr)
+        return
+    svg = stacks.with_suffix(".svg")
+    print(svg, flush=True)
+    if subprocess.call(["/usr/bin/open", "-a", "Safari", svg]):
+        print("请手动打开上面的 SVG 文件。", file=sys.stderr)
+
+
+def profile(cmd, show=False):
     path = report_dir()
     stacks = path / "stacks.txt"
     start = time.monotonic()
@@ -119,28 +172,40 @@ def profile(cmd):
     with subprocess.Popen(cmd) as child, (path / "sample.log").open("w") as log:
         with subprocess.Popen(["/usr/bin/sample", str(child.pid), "5", "2", "-file", stacks],
                               stdout=log, stderr=log) as sampler:
+            # Open the graph promptly for servers. Keep wait4 independent of rendering time.
+            if show:
+                import threading
+                viewer = threading.Thread(target=show_graph, args=(sampler, stacks))
+                viewer.start()
             _, status, usage = os.wait4(child.pid, 0)
             child.returncode = os.waitstatus_to_exitcode(status)
             elapsed = time.monotonic() - start
+            if show:
+                viewer.join()
     summary = (f"exit={child.returncode} wall={elapsed:.3f}s user={usage.ru_utime:.3f}s "
                f"sys={usage.ru_stime:.3f}s peak_rss={usage.ru_maxrss / 1048576:.2f} MiB")
     print(summary)
     (path / "summary.txt").write_text(summary + "\n")
-    if sampler.returncode or not stacks.exists() or not flamegraph(stacks):
+    if not show and (sampler.returncode or not stacks.exists() or not flamegraph(stacks)):
         print("未取得完整调用栈，请查看 sample.log。短任务可改用 bench。", file=sys.stderr)
     sys.exit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=["doctor", "startup", "bench", "profile", "restore"])
+    parser.add_argument("action", choices=["doctor", "startup", "bench", "profile", "flamegraph", "rust-flamegraph", "restore"])
     parser.add_argument("command", nargs=argparse.REMAINDER)
     args = parser.parse_args()
     cmd = args.command
     if cmd[:1] == ["--"]:
         cmd = cmd[1:]
-    if bool(cmd) != (args.action in ("bench", "profile")):
-        parser.error("bench/profile require a command; other actions take no arguments")
+    if args.action == "rust-flamegraph":
+        try:
+            profile([rust_binary(), *cmd], show=True)
+        except subprocess.CalledProcessError as exc:
+            sys.exit(exc.returncode)
+    elif bool(cmd) != (args.action in ("bench", "profile", "flamegraph")):
+        parser.error("bench/profile/flamegraph require a command; other actions take no arguments")
     if args.action == "doctor":
         doctor()
     elif args.action == "restore":
@@ -148,8 +213,8 @@ def main():
         if not (source.parent / "scripts/restore-home.sh").is_file():
             sys.exit("当前源缺少安全恢复脚本，请检查 chezmoi source-path")
         os.execv("/bin/bash", ["bash", source.parent / "install.sh"])
-    elif args.action == "profile":
-        profile(cmd)
+    elif args.action in ("profile", "flamegraph"):
+        profile(cmd, show=args.action == "flamegraph")
     else:
         import shlex
         path = report_dir()
