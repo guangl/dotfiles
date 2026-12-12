@@ -42,6 +42,38 @@ return {
   opts = {
     notifier = { enabled = false },
     bigfile = { enabled = true },
+
+    -- 缩进提示线
+    indent = {
+      enabled = true,
+      animate = { enabled = false },
+
+      -- 普通缩进线
+      indent = {
+        enabled = true,
+        char = "|",
+      },
+
+      -- 高亮光标所在的代码块
+      scope = {
+        enabled = true,
+        char = "|",
+        underline = false,
+      },
+
+      -- 显示代码块起止边界
+      chunk = {
+        enabled = true,
+        char = {
+          corner_top = "╭",
+          corner_bottom = "╰",
+          horizontal = "-",
+          vertical = "|",
+          arrow = "-",
+        },
+      },
+    },
+
     image = {
       enabled = true,
       formats = {},
