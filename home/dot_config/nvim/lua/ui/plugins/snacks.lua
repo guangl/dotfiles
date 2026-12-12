@@ -1,0 +1,76 @@
+local function resolve_image(file, src)
+  if not file:match("%.md$") or src:match("^%a[%w+.-]*:") then return end
+  local path = src
+  if src:sub(1, 1) ~= "/" then
+    path = vim.fs.joinpath(vim.fs.dirname(file), src)
+    if vim.fn.filereadable(path) == 0 then
+      -- Hexo 可将图片放在与文章同名的目录里。
+      path = vim.fs.joinpath(vim.fn.fnamemodify(file, ":r"), src)
+    end
+  end
+  local stat = vim.uv.fs_stat(path)
+  if not stat or stat.type ~= "file" then return end
+  if not path:lower():match("%.svg$") or vim.fn.executable("qlmanage") == 0 then return path end
+
+  -- Quick Look 能保留 SVG 中的 CSS 变量和中文字体。原图更新时重新生成。
+  local key = vim.fn.sha256(path .. ":" .. stat.mtime.sec .. ":" .. stat.mtime.nsec)
+  local dir = vim.fs.joinpath(vim.fn.stdpath("cache"), "markdown-svg", key)
+  local png = vim.fs.joinpath(dir, vim.fs.basename(path) .. ".png")
+  if vim.fn.filereadable(png) == 0 then
+    vim.fn.mkdir(dir, "p")
+    vim.system({ "qlmanage", "-t", "-s", "1600", "-o", dir, path }):wait(2000)
+  end
+  return vim.fn.filereadable(png) == 1 and png or path
+end
+
+local function search(title, cmd)
+  return {
+    title = title,
+    cmd = cmd,
+    confirm = require("files.open").confirm,
+    hidden = true,
+    ignored = false,
+    exclude = { ".git" },
+  }
+end
+
+return {
+  "folke/snacks.nvim",
+  priority = 1000,
+  lazy = false,
+  opts = {
+    notifier = { enabled = false },
+    bigfile = { enabled = true },
+    image = {
+      enabled = true,
+      formats = {},
+      resolve = resolve_image,
+      doc = { inline = true, max_height = 24 },
+      math = { enabled = false },
+    },
+
+    picker = {
+      enabled = true,
+
+      win = {
+        input = {
+          wo = {
+            virtualedit = "onemore",
+          },
+        },
+      },
+
+      sources = {
+        files = search("查找文件", "fd"),
+        grep = search("搜索正文"),
+        grep_word = search("搜索光标下的词"),
+      },
+    },
+
+    input = { enabled = false },
+
+    -- 主页由 Snacks 居中，避免全局 scrolloff 随菜单光标滚动整个页面。
+    styles = { dashboard = { wo = { scrolloff = 0 } } },
+    dashboard = require("ui.dashboard"),
+  },
+}

@@ -1,0 +1,56 @@
+{
+  "SELECT 查询": {
+    "prefix": "sel",
+    "body": [
+      "SELECT ${1:*}",
+      "FROM ${2:table_name}",
+      "WHERE ${3:1 = 1};$0"
+    ]
+  },
+  "达梦 · 查看会话": {
+    "prefix": "dmsess",
+    "body": [
+      "SELECT SESS_ID, USER_NAME, STATE, CLNT_IP, TRX_ID, LAST_RECV_TIME",
+      "FROM \"V\\$SESSIONS\"",
+      "ORDER BY LAST_RECV_TIME DESC;"
+    ]
+  },
+  "达梦 · 查看锁等待与阻塞会话": {
+    "prefix": "dmlock",
+    "body": [
+      "SELECT W.WAIT_TIME AS WAIT_MS, W.ID AS WAIT_TRX_ID, S.SESS_ID AS WAIT_SESS_ID,",
+      "       W.WAIT_FOR_ID AS BLOCK_TRX_ID, B.SESS_ID AS BLOCK_SESS_ID, S.SQL_TEXT AS WAIT_SQL",
+      "FROM \"V\\$TRXWAIT\" W",
+      "LEFT JOIN \"V\\$SESSIONS\" S ON S.TRX_ID = W.ID",
+      "LEFT JOIN \"V\\$SESSIONS\" B ON B.TRX_ID = W.WAIT_FOR_ID",
+      "ORDER BY W.WAIT_TIME DESC;"
+    ]
+  },
+  "达梦 · 查看表空间页数和使用率": {
+    "prefix": "dmspace",
+    "body": [
+      "SELECT NAME, TOTAL_SIZE AS TOTAL_PAGES, USED_SIZE AS USED_PAGES,",
+      "       ROUND(100.0 * USED_SIZE / NULLIF(TOTAL_SIZE, 0), 2) AS USED_PCT",
+      "FROM \"V\\$TABLESPACE\"",
+      "ORDER BY USED_PCT DESC;"
+    ]
+  },
+  "达梦 · 按名称查参数的当前值和文件值": {
+    "prefix": "dmpara",
+    "body": [
+      "SELECT PARA_NAME, PARA_VALUE, FILE_VALUE, PARA_TYPE, DESCRIPTION",
+      "FROM \"V\\$DM_INI\"",
+      "WHERE PARA_NAME LIKE UPPER('%${1:PORT}%')",
+      "ORDER BY PARA_NAME;$0"
+    ]
+  },
+  "达梦 · 查看其他会话正在执行的 SQL": {
+    "prefix": "dmsql",
+    "body": [
+      "SELECT SESS_ID, USER_NAME, CLNT_IP, LAST_RECV_TIME, SQL_TEXT",
+      "FROM \"V\\$SESSIONS\"",
+      "WHERE STATE = 'ACTIVE' AND SESS_ID <> SESSID",
+      "ORDER BY LAST_RECV_TIME;"
+    ]
+  }
+}

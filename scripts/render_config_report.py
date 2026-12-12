@@ -25,7 +25,7 @@ SECTIONS = (
     ),
     (
         "编辑器",
-        "Neovim 以 AstroNvim 为基础。可在编辑器中用 Yazi 浮窗浏览文件，也可从独立的 Yazi 把文本文件交给 Neovim。",
+        "Neovim 使用按功能组织的 Lua 配置，按空格打开中文快捷键菜单。可在编辑器中用 Yazi 浮窗浏览文件，也可从独立的 Yazi 把文本文件交给 Neovim。",
         ("home/dot_config/nvim", "home/dot_config/yazi/yazi.toml"),
     ),
     (
