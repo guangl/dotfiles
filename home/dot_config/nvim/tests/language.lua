@@ -24,6 +24,40 @@ local function check_servers()
   assert(servers.executable(catalog.json) == "vscode-json-language-server")
 end
 
+-- 在同一 Git 仓库中区分源配置、真实配置和普通 Lua 项目。
+local function check_lua_workspace(dir)
+  local cfg = vim.lsp.config.lua_ls
+  local source = dir .. "/home/dot_config/nvim"
+  local project = dir .. "/example"
+  vim.fn.mkdir(dir .. "/.git", "p")
+  vim.fn.mkdir(source .. "/lua/ui/plugins", "p")
+  vim.fn.writefile({}, source .. "/init.lua")
+  vim.fn.mkdir(project, "p")
+  vim.fn.writefile({ "{}" }, project .. "/.luarc.jsonc")
+  local function resolve(file, expected)
+    local buf = api.nvim_create_buf(false, false)
+    api.nvim_buf_set_name(buf, file)
+    local root
+    cfg.root_dir(buf, function(path) root = path end)
+    api.nvim_buf_delete(buf, { force = true })
+    assert(root == expected, tostring(root))
+    local settings = { Lua = { hint = { enable = true } } }
+    cfg.on_init({ config = { root_dir = root, settings = settings } })
+    assert(settings.Lua.hint.enable)
+    return settings.Lua
+  end
+  for _, path in ipairs({ vim.fn.stdpath("config"), source }) do
+    local lua = resolve(path .. "/lua/ui/plugins/example.lua", path)
+    assert(lua.runtime.version == "LuaJIT")
+    assert(lua.completion.maxSuggestCount == 512)
+    assert(vim.tbl_contains(lua.workspace.library, vim.env.VIMRUNTIME))
+    assert(vim.tbl_contains(lua.workspace.ignoreDir, "tests"))
+    assert(not lua.diagnostics)
+  end
+  assert(not resolve(project .. "/example.lua", project).workspace)
+  assert(not resolve(dir .. "/home/dot_config/nvim-other.lua", dir).runtime)
+end
+
 local function check_filetypes()
   local current = require("language.tools.filetype").current
   local buf = api.nvim_create_buf(false, false)
@@ -64,8 +98,9 @@ local function check_parsers()
   assert(#results[1] == 1 and #results[2] == 2)
 end
 
-return function()
+return function(dir)
   check_servers()
+  check_lua_workspace(dir .. "/lua-workspace")
   check_filetypes()
   check_parsers()
 end
