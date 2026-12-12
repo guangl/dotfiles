@@ -1,3 +1,4 @@
+-- 根据标签页内容生成标题。宽度不足时缩短标签，跳转快捷键与显示顺序共用标签编号。
 local M = {}
 local api = vim.api
 
@@ -33,6 +34,7 @@ local function label(tab)
 end
 
 -- 按屏幕宽度截短文件名；长标签栏优先显示当前页附近的标签。
+-- 长标题按可见宽度收缩，给其余标签保留位置。
 local function shorten(s, width)
   if vim.fn.strdisplaywidth(s) <= width then return s end
   local result = ""

@@ -1,3 +1,4 @@
+-- 根据可用的语法解析器安装文本对象。映射和捕获名在这里关联，SQL 捕获规则放在 queries/sql。
 local api = vim.api
 local filetype = require("language.tools.filetype")
 local maps = {}

@@ -1,3 +1,4 @@
+-- 空格 g 分组。先按当前文件定位 Git 仓库，再尝试工作目录。仓库根目录决定 Git 界面的操作范围。
 local function with_repo(action)
   return function()
     local root = vim.fs.root(0, ".git") or vim.fs.root(vim.fn.getcwd(), ".git")

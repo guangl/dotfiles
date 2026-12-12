@@ -1,3 +1,4 @@
+-- 汇总配置语法、命令和功能回归检查。测试会调整当前进程的事件和窗口，使用独立 Neovim 进程运行。
 -- 运行方式见 README。只在单独的无界面进程中运行。
 local function check()
   local root = vim.fn.stdpath("config")

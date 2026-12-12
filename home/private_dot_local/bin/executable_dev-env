@@ -1,0 +1,165 @@
+#!/usr/bin/env python3
+"""Local macOS development checks and performance reports."""
+import argparse
+from datetime import date
+from pathlib import Path
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+
+HOME = Path.home()
+SQL = HOME / ".local/share/nvim/sql-bind/bin/python"
+
+# Use the running configuration's server definitions, including Mason's PATH.
+CHECK = """
+local function check()
+  assert(vim.v.errmsg == "", vim.v.errmsg)
+  assert(vim.fn.iconv("𠀀","utf-8","gb18030") == string.char(149,50,130,54), "GB18030")
+  for _, plugin in pairs(require("lazy.core.config").plugins) do
+    assert(vim.uv.fs_stat(plugin.dir), "插件缺失：" .. plugin.name)
+  end
+  local servers = require("language.tools.servers")
+  servers.setup()
+  assert(#servers.list > 0, "no LSP definitions")
+  local missing = {}
+  for _, entry in ipairs(servers.list) do
+    local cmd = servers.executable(entry) or entry.package
+    if vim.fn.executable(cmd) == 0 then table.insert(missing, cmd) end
+  end
+  local parsers = require("language.tools.treesitter").missing(servers.explicit)
+  assert(#missing + #parsers == 0, "LSP: "..table.concat(missing,", ").." parsers: "..table.concat(parsers,", ").." (run :NvimInstall)")
+  print(#servers.list.." LSP executables, Tree-sitter and GB18030 OK")
+end
+local ok, err = pcall(check)
+if not ok then print(err); vim.cmd.cquit(1) end
+"""
+
+
+def doctor():
+    failures = []
+    if not os.access(HOME / ".local/bin/dm-lsp", os.X_OK):
+        print("可选的达梦专用 dm-lsp 未安装。", flush=True)
+    if not (HOME / ".config/nvim/init.lua").is_file():
+        failures.append("init.lua")
+    for name in "git chezmoi nvim cargo rustc rustfmt cargo-clippy rg fd fzf jq yq yazi node uv sql-formatter hyperfine sample".split():
+        if not shutil.which(name):
+            failures.append(name)
+    for cmd in (["rustc", "-V"], ["cargo", "-V"], ["cargo", "clippy", "-V"],
+                ["rustfmt", "-V"], ["chezmoi", "source-path"],
+                ["chezmoi", "verify"], [SQL, "-IB", "-c", "import duckdb, psycopg, oracledb, sqlglot"],
+                ["nvim", "--headless", "-i", "NONE", "+lua " + CHECK, "+qa!"]):
+        try:
+            result = subprocess.run(cmd, cwd=HOME, timeout=30)
+            if result.returncode:
+                failures.append(str(cmd[0]) + " " + cmd[1])
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            failures.append(str(exc))
+    if failures:
+        sys.exit("\n检查失败：" + ", ".join(failures) + "\n配置差异请运行 chezmoi status")
+    print("\n工具、SQL 驱动和受管配置检查通过")
+
+
+def report_dir():
+    parent = HOME / ".codex/task-archives/projects" / date.today().isoformat()
+    parent.mkdir(parents=True, exist_ok=True)
+    path = Path(tempfile.mkdtemp(prefix="dev-perf.", dir=parent))
+    print(path, flush=True)
+    return path
+
+
+def flamegraph(path):
+    # Apple's sample tree indents two columns per frame and includes idle threads.
+    import html
+    import re
+    tree = path.read_text(errors="replace").partition("Call graph:")[2].split("\n\n")[0]
+    frames, stack = [], []
+    for line in tree.splitlines():
+        match = re.match(r"([ |+!:]*)(\d+) (.+)", line)
+        if not match:
+            continue
+        indent, count, label = match.groups()
+        while stack and stack[-1][0] >= len(indent):
+            stack.pop()
+        frame = [len(indent), int(count), label.split("  (in ")[0], []]
+        (stack[-1][3] if stack else frames).append(frame)
+        stack.append(frame)
+    if not frames:
+        return False
+    rects = []
+    total = sum(frame[1] for frame in frames)
+    pending = [(frames, 0, 0)]
+    height = 0
+    while pending:
+        children, x, y = pending.pop()
+        height = max(height, y + 18)
+        for _, count, label, descendants in children:
+            width = 1200 * count / total
+            title = html.escape(label)
+            short = html.escape(label[:max(0, int(width / 7) - 1)])
+            rects.append(f'<g><title>{title} ({count})</title>'
+                         f'<rect x="{x}" y="{y}" width="{width}" height="17" fill="hsl({sum(map(ord,label))%45},90%,70%)" stroke="white"/>'
+                         f'<text x="{x+2}" y="{y+13}">{short}</text></g>')
+            if descendants:
+                pending.append((descendants, x, y + 18))
+            x += width
+    path.with_suffix(".svg").write_text(
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="{height}" font-family="monospace" font-size="11">'
+        + "".join(rects) + "</svg>")
+    return True
+
+
+def profile(cmd):
+    path = report_dir()
+    stacks = path / "stacks.txt"
+    start = time.monotonic()
+    # Reap this exact process with wait4 so sampler overhead is excluded.
+    with subprocess.Popen(cmd) as child, (path / "sample.log").open("w") as log:
+        with subprocess.Popen(["/usr/bin/sample", str(child.pid), "5", "2", "-file", stacks],
+                              stdout=log, stderr=log) as sampler:
+            _, status, usage = os.wait4(child.pid, 0)
+            child.returncode = os.waitstatus_to_exitcode(status)
+            elapsed = time.monotonic() - start
+    summary = (f"exit={child.returncode} wall={elapsed:.3f}s user={usage.ru_utime:.3f}s "
+               f"sys={usage.ru_stime:.3f}s peak_rss={usage.ru_maxrss / 1048576:.2f} MiB")
+    print(summary)
+    (path / "summary.txt").write_text(summary + "\n")
+    if sampler.returncode or not stacks.exists() or not flamegraph(stacks):
+        print("未取得完整调用栈，请查看 sample.log。短任务可改用 bench。", file=sys.stderr)
+    sys.exit(child.returncode if child.returncode >= 0 else 128 - child.returncode)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("action", choices=["doctor", "startup", "bench", "profile", "restore"])
+    parser.add_argument("command", nargs=argparse.REMAINDER)
+    args = parser.parse_args()
+    cmd = args.command
+    if cmd[:1] == ["--"]:
+        cmd = cmd[1:]
+    if bool(cmd) != (args.action in ("bench", "profile")):
+        parser.error("bench/profile require a command; other actions take no arguments")
+    if args.action == "doctor":
+        doctor()
+    elif args.action == "restore":
+        source = Path(subprocess.check_output(["chezmoi", "source-path"], text=True).strip())
+        if not (source.parent / "scripts/restore-home.sh").is_file():
+            sys.exit("当前源缺少安全恢复脚本，请检查 chezmoi source-path")
+        os.execv("/bin/bash", ["bash", source.parent / "install.sh"])
+    elif args.action == "profile":
+        profile(cmd)
+    else:
+        import shlex
+        path = report_dir()
+        if args.action == "startup":
+            cmd = ["nvim", "--headless", "-i", "NONE", "+qa!"]
+            subprocess.run(cmd + ["--startuptime", path / "startup.log"], check=True, cwd=HOME)
+            os.chdir(HOME)
+        subprocess.run(["hyperfine", "--shell=none", "--warmup", "1", "--runs", "5",
+                        "--export-json", path / "bench.json", "--", shlex.join(cmd)], check=True)
+
+
+if __name__ == "__main__":
+    main()

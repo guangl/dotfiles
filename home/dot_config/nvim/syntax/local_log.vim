@@ -1,3 +1,4 @@
+" 日志级别与时间、线程分别匹配。使用默认高亮链接，让当前主题决定具体颜色。
 syntax case ignore
 syntax match LocalLogTime /\d\{4}[-\/]\d\d[-\/]\d\d[ T]\d\d:\d\d:\d\d\%([.,]\d\+\)\?/
 syntax match LocalLogThread /\<\%(tid\|thread\%([_-]\?id\)\?\)\s*[:=#-]\?\s*\d\+\>/

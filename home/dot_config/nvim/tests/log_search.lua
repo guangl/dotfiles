@@ -1,3 +1,4 @@
+-- 捕获日志选择器的回调，检查查询和结果导出，不要求手工打开选择器。
 local api, fn = vim.api, vim.fn
 
 local function capture(index)

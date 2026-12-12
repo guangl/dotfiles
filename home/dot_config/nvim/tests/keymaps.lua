@@ -1,3 +1,4 @@
+-- 核对菜单声明与已注册的按键，区分按键模式，避免把不同模式下的同名映射误判为冲突。
 local read = require("config.keymap_loader")
 local apply = require("config.keymap_apply")
 

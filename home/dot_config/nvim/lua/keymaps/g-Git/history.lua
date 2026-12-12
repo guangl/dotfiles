@@ -1,3 +1,4 @@
+-- 空格 g 分组。查看文件或当前行的版本记录，确认条目时展示差异，避免切换工作区版本。
 local function history(source, title)
   return function()
     local file = vim.api.nvim_buf_get_name(0)

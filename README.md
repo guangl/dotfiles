@@ -30,7 +30,7 @@ mode through the `private_` prefix (`home/dot_config/private_atuin/private_confi
 
 | Area | Source paths | Lands at |
 | --- | --- | --- |
-| Shell | `dot_zshrc`, `dot_zprofile`, `dot_profile`, `dot_zimrc`, `dot_local/share/zsh/site-functions/_dm` | `~/.zshrc`, `~/.zprofile`, `~/.profile`, `~/.zimrc`, `~/.local/share/zsh/site-functions/_dm` |
+| Shell | `dot_zshrc`, `dot_zprofile`, `dot_profile`, `dot_zimrc`, `private_dot_local/share/zsh/site-functions/_dm` | `~/.zshrc`, `~/.zprofile`, `~/.profile`, `~/.zimrc`, `~/.local/share/zsh/site-functions/_dm` |
 | Prompt / terminal | `dot_config/starship`, `dot_config/zellij`, `dot_config/ghostty` | `~/.config/{starship,zellij,ghostty}` |
 | Kitty trial | `dot_config/kitty`, `dot_config/starship/kitty.toml`, `dot_config/fastfetch` | matching paths under `~/.config` |
 | Shell history | `dot_config/private_atuin/private_config.toml` | `~/.config/atuin/config.toml` (0600) |
@@ -38,7 +38,7 @@ mode through the `private_` prefix (`home/dot_config/private_atuin/private_confi
 | Yazi | `dot_config/yazi/{yazi.toml,theme.toml,init.lua,package.toml}` | `~/.config/yazi/` |
 | Git | `dot_gitconfig`, `dot_config/git/ignore`, `dot_config/jgit/config`, `dot_config/gh/private_config.yml` | `~/.gitconfig`, `~/.config/{git,jgit,gh}` |
 | Containers / runtimes | `dot_docker/private_config.json`, `dot_rustup/settings.toml` | `~/.docker/config.json` (0600), `~/.rustup/settings.toml` |
-| Small tools | `dot_config/{chezmoi,mimocode}` | matching paths under `~/.config` |
+| Small tools | `dot_config/mimocode` | matching paths under `~/.config` |
 | Packages | `Brewfile`, `packages.csv`, `install.sh`, `install.ps1` | package managers |
 | Windows | `Documents/PowerShell/Microsoft.PowerShell_profile.ps1` | PowerShell profile |
 
@@ -106,6 +106,33 @@ irm https://raw.githubusercontent.com/guangl/dotfiles/main/install.ps1 | iex
 
 On first run, `chezmoi init` prompts for `hostname_role` and `email`.
 
+## macOS recovery and diagnostics
+
+Run `bash install.sh` in the checkout you intend to keep. The first initialization
+records this checkout in the private chezmoi config. Keep it available. To leave
+machine-owned targets alone, set `localExcludes` under `[data]` in that config,
+for example `localExcludes = [".docker/config.json", ".rustup/settings.toml"]`.
+The capture script does not copy the chezmoi config back into Git.
+
+| Command | Effect |
+| --- | --- |
+| `dev-env doctor` | Verify managed targets, Rust tools, plugin directories, LSP executables, parsers, GB18030 and SQL driver imports. Reports missing optional dm-lsp separately. |
+| `dev-env restore` | Run the active checkout's installer. Fills missing targets, installs the Brewfile including apps, restores Yazi and Neovim tools and SQL drivers, then runs diagnostics. |
+| `bash scripts/restore-home.sh` | Restore missing managed files only. Stops on existing differences, a different checkout or legacy AstroNvim files. |
+| `dev-env startup` | Record Neovim startup stages and benchmark headless startup with Hyperfine. |
+| `dev-env bench ./target/release/my-app --help` | Run one warmup and five measurements. Use only repeatable commands without side effects. |
+| `dev-env profile ./target/release/my-app` | Run once. Measure wall time, user and system CPU time and peak RSS. Sample the launched process for up to five seconds. |
+
+Build Rust binaries with `CARGO_PROFILE_RELEASE_DEBUG=1 cargo build --release`
+for useful symbols. Profile the executable directly. The SVG shows sampled
+thread stacks including waiting time. Very short runs may only yield a summary.
+Reports go under `~/.codex/task-archives/projects/YYYY-MM-DD/dev-perf.*`.
+Command arguments can appear in reports. Keep credentials out of arguments.
+
+The GNU iconv launcher targets Apple Silicon with Homebrew in /opt/homebrew.
+Database credentials and custom dm-lsp binaries remain local. Run
+`bash tests/restore.sh` to exercise the restore guard with a disposable HOME.
+
 ## Platform support
 
 - **macOS**: full setup — zsh + zim, ghostty, and the CLI toolchain.
@@ -142,7 +169,7 @@ and [keymap changes](home/dot_config/nvim/KEYMAPS.md).
 
 ## Kitty on macOS
 
-Open Kitty from Applications to start maximized with JetBrains Mono Nerd Font
+Open Kitty from Applications to start maximized with Maple Mono NF CN
 and its own Starship prompt. Kitty quits when its last window closes. It starts
 directly in zsh, so running `y` there uses Kitty's native graphics
 protocol. To display the system panel on demand, run

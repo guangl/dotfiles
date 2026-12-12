@@ -1,8 +1,10 @@
+-- 管理 Cargo 运行参数预设。拆分参数时识别引号和转义，保留参数中有意义的空格。
 local M = {}
 local fn = vim.fn
 local function warn(msg) vim.notify(msg, vim.log.levels.WARN) end
 
 -- 只分词，不经过 shell。保留空参数、拼接引号和普通路径中的反斜线。
+-- 把输入拆成独立参数，带引号的空格属于参数值，无需交给 shell 再次解析。
 function M.split(text)
   local args, word, quote = {}, nil, nil
   local i = 1

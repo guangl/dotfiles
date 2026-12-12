@@ -1,3 +1,4 @@
+-- 统一处理从选择器打开文件时的窗口和标签选择，SQL 文件和 DuckDB 工作区有专门的打开路径。
 local M = {}
 local api = vim.api
 

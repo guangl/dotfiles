@@ -17,6 +17,27 @@ if [[ ! ${ZIM_HOME}/init.zsh -nt ${ZIM_CONFIG_FILE:-${ZDOTDIR:-${HOME}}/.zimrc} 
 fi
 # Initialize modules.
 source ${ZIM_HOME}/init.zsh
+
+# Let cask upgrades use the active local system proxy when no proxy was supplied.
+unalias caskU 2>/dev/null
+caskU() {
+  local system_https_proxy
+  if [[ -z ${https_proxy:-}${HTTPS_PROXY:-}${all_proxy:-}${ALL_PROXY:-} ]]; then
+    system_https_proxy=$(/usr/sbin/scutil --proxy | /usr/bin/awk '
+      $1 == "HTTPSEnable" { enabled = $3 }
+      $1 == "HTTPSProxy" { host = $3 }
+      $1 == "HTTPSPort" { port = $3 }
+      END {
+        if (enabled == 1 && host == "127.0.0.1" && port ~ /^[0-9]+$/)
+          printf "http://%s:%s", host, port
+      }
+    ')
+    if [[ -n $system_https_proxy ]]; then
+      local -x HTTPS_PROXY="$system_https_proxy"
+    fi
+  fi
+  command brew upgrade --cask "$@"
+}
 # ====================================
 
 # ====================================
@@ -28,10 +49,10 @@ eval "$(atuin init zsh)"
 #
 # ======== Zellji ====================
 # Auto-start only in an interactive terminal, never during `zsh -c` probes.
-# Kitty uses its own windows for native graphics previews.
+# Rex and Kitty manage their own panes.
 # Reuse a fixed session when Zellij auto-starts.
 if [[ -o interactive && -z "${ZSH_EXECUTION_STRING:-}" && -t 0 && -t 1 \
-      && -z "${ZELLIJ:-}" && -z "${KITTY_WINDOW_ID:-}" && "${TERM:-dumb}" != dumb ]] \
+      && -z "${ZELLIJ:-}" && -z "${KITTY_WINDOW_ID:-}" && -z "${REX_BLOCK:-}" && "${TERM:-dumb}" != dumb ]] \
       && (( $+commands[zellij] )); then
   zellij attach --create main
 fi
@@ -107,3 +128,5 @@ alias ls='eza --group-directories-first --icons'
 
 
 
+
+alias brewu='brew update'

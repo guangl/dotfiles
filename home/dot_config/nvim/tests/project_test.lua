@@ -1,3 +1,4 @@
+-- 检查项目命令解析和终端复用。运行与测试即使使用相同命令，也应保留各自的终端。
 local api, fn = vim.api, vim.fn
 local command = require("project.command")
 local project = require("project.run")

@@ -1,3 +1,4 @@
+-- 把当前缓冲区通过标准输入送给 jq 或 yq。表达式作为独立参数传入，结果显示在只读窗口。
 local api = vim.api
 local snapshot = require("editor.buffer").snapshot
 local commands = {
@@ -25,6 +26,7 @@ local function query_buffer()
   if vim.fn.executable(tool) ~= 1 then return vim.notify("未找到 " .. tool, vim.log.levels.ERROR) end
   local buf, win = api.nvim_get_current_buf(), api.nvim_get_current_win()
   local unchanged = snapshot(buf)
+  -- 同时核对窗口、缓冲区和内容版本，防止跨窗口返回的异步结果打断当前操作。
   local function current()
     return unchanged() and api.nvim_get_current_win() == win and api.nvim_get_current_buf() == buf
   end

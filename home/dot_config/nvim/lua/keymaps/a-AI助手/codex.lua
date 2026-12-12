@@ -1,3 +1,4 @@
+-- 空格 a 分组。把文件路径、当前行或选区作为上下文发给 Codex。发送后焦点转入会话，便于继续提问。
 local function send(msg)
   return function()
     require("sidekick.cli").send({

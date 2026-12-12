@@ -1,3 +1,4 @@
+-- 空格 r 分组。根据光标所在的 Cargo 依赖选择可用版本，更新前检查文件可写性和版本信息是否就绪。
 local levels = vim.log.levels
 
 local function update(all)

@@ -1,3 +1,4 @@
+-- 用临时文件覆盖重新读取、编码转换和首次保存，分别检查缓冲区内容及落盘结果。
 local api = vim.api
 
 local function check_encoding(dir)

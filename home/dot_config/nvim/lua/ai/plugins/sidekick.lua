@@ -1,3 +1,4 @@
+-- Sidekick 只接入命令行助手。关闭行内建议和终端复用器，右侧窗口显示会话，提示词模板中的占位符由插件展开。
 return {
   "folke/sidekick.nvim",
 

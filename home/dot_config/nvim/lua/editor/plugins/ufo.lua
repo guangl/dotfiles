@@ -1,3 +1,4 @@
+-- 打开文件时尽量展开所有折叠。普通文件优先用语法树划分范围，缺少解析器时回退到缩进。
 return {
   "kevinhwang91/nvim-ufo",
   dependencies = { "kevinhwang91/promise-async" },

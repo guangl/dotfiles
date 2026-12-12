@@ -1,3 +1,4 @@
+-- 仅对 Markdown 启用渲染。限制处理的文件大小，语法结构和图标分别来自两个依赖。
 return {
   "MeanderingProgrammer/render-markdown.nvim",
   ft = { "markdown" },

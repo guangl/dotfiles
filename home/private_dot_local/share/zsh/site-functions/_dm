@@ -1,0 +1,5 @@
+#compdef dm
+# Load dm's generated registration on first use.
+source <(DM_COMPLETE=zsh command dm) || return 1
+local handler=${_comps[dm]-}
+[[ -n $handler && $handler != _dm ]] && "$handler" "$@"

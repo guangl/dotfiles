@@ -1,3 +1,4 @@
+-- 按内容和文件类型分派到达梦参数、SQL 或语言服务器。手动格式化与保存前格式化共享入口。
 local M = {}
 local api, levels = vim.api, vim.log.levels
 local database = require("database.actions")
@@ -18,6 +19,7 @@ local function formatter(buf)
   return clients[1]
 end
 
+-- 等待服务响应时缓冲区可能已变化，应用格式化结果前需再次检查。
 local function format_lsp(buf)
   local client = formatter(buf)
   if not client then return "已跳过：没有已连接且支持格式化的 LSP", levels.WARN end

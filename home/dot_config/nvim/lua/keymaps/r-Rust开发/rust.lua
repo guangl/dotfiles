@@ -1,3 +1,4 @@
+-- 空格 r 分组。区分整个 Cargo 项目和单个运行目标，参数预设的新增、编辑和删除由项目模块管理。
 local project = require("project.run")
 
 local function rust(action)

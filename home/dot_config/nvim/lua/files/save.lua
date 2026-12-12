@@ -1,3 +1,4 @@
+-- 保存前后分别处理编码和格式化状态。写入前的检查失败时应保留原缓冲区内容。
 local M = {}
 local api = vim.api
 local encoding = require("files.encoding")

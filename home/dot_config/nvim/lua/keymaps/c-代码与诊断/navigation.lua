@@ -1,3 +1,4 @@
+-- 空格 c 分组。根据语言服务能力选择定义、引用或符号列表，缺少对应能力时给出提示。
 local function lsp(method, source, title, opts)
   return function()
     if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/" .. method }) == 0 then

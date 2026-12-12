@@ -1,3 +1,4 @@
+-- 分别管理插入模式、命令行和终端的自动配对。修改 enabled 可按模式开关，事件表决定何时注册。
 local enabled = {
   insert = true,
   command = true,

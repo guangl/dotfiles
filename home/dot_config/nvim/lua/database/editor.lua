@@ -1,3 +1,4 @@
+-- 按文件类型安装缓冲区局部按键，离开 SQL 类型时恢复原映射。文本包裹操作只修改选区。
 local M = {}
 local database = require("database.actions")
 
@@ -34,6 +35,12 @@ local function update_maps()
     }
     vim.keymap.set(mode, lhs, callback, { buffer = 0, silent = true, desc = desc })
   end
+  if vim.bo.filetype == "sql" or vim.bo.filetype == "plsql" then
+    bind("i", "<C-s>", function()
+      local completion = require("database.completion")
+      if completion:enabled() then completion.signature() else vim.lsp.buf.signature_help() end
+    end, "函数签名")
+  end
   bind("x", "g/", function() wrap_selection("/*") end, "包裹 SQL 块注释")
   bind("x", "g+", function() wrap_selection("/*+") end, "包裹 SQL Hint")
   if vim.bo.buftype == "" then
@@ -44,7 +51,17 @@ local function update_maps()
   vim.b.sql_bindings = bindings
 end
 
+function M.refresh_buffers()
+  for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+    if vim.api.nvim_buf_is_loaded(buf) and (vim.b[buf].sql_bindings or database.supports(buf)) then
+      vim.api.nvim_buf_call(buf, update_maps)
+    end
+  end
+end
+
 function M.setup()
+  require("database.completion").setup()
+  require("database.dm_completion").setup()
   vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("SQLFileTabs", { clear = true }),
     callback = function(event)

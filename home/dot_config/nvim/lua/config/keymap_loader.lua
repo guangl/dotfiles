@@ -1,3 +1,4 @@
+-- 从 keymaps 子目录提取按键前缀和中文组名。先检查组合键冲突，再把完整清单交给注册模块。
 -- 文件路径按相对目录排序，目录决定前缀，文件名只用于组织和定位错误。
 local function files(dir)
   local paths = {}
@@ -45,6 +46,7 @@ local function load_file(menu, dir, path)
     assert(type(key) == "string" and key ~= "", "缺少按键：" .. file)
     assert(type(mode) == "string" and mode:match("^[nxvsocitl]$"), "快捷键模式无效：" .. file)
     assert(entry.remap == nil or type(entry.remap) == "boolean", "remap 应为布尔值：" .. file)
+    -- 显式写出的 <leader> 从根菜单开始，其他按键接在当前目录前缀后面。
     local lhs = vim.startswith(key, "<leader>") and key or (prefix .. key)
     local desc = entry.group or entry.desc
     assert(desc == nil or type(desc) == "string", "菜单说明应为字符串：" .. file)
@@ -61,6 +63,7 @@ local function load_file(menu, dir, path)
 end
 
 -- 全部文件解析后再检查前缀，避免结果依赖文件名或动作顺序。
+-- 检查完整按键是否占用了另一组按键所需的中间前缀。
 local function validate_prefixes(keys)
   for id, map in pairs(keys) do
     for i = #map.mode + 2, #id - 1 do

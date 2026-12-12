@@ -14,8 +14,20 @@
 .config/yazi
 .local
 {{- else }}
-Documents/PowerShell/Microsoft.PowerShell_profile.ps1
+Documents/PowerShell
 {{- end }}
+
+{{ if ne .chezmoi.os "darwin" }}
+.local/bin/dev-env
+.local/bin/nvim
+.local/lib/nvim-gnu-iconv
+{{ else if ne .chezmoi.arch "arm64" }}
+.local/bin/nvim
+.local/lib/nvim-gnu-iconv
+{{ end }}
+{{ range (get . "localExcludes" | default (list)) }}
+{{ . }}
+{{ end }}
 
 # Keep repository documents and retired application data out of HOME.
 README*

@@ -1,3 +1,4 @@
+-- 在时间戳与本地日期之间转换。区分秒和毫秒，输入框可使用光标附近的时间戳作为初值。
 local M = {}
 local function warn(msg) vim.notify(msg, vim.log.levels.WARN) end
 

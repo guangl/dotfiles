@@ -1,7 +1,14 @@
+-- 在 Grip 适配器和 Python 驱动之间传递查询与参数。按连接地址缓存密码，避免不同用户或服务串用凭据。
 local markers = require("database.placeholders")
 local bind = require("database.dm_bind")
-local passwords = {}
+-- Grip 适配器长期持有模块引用。重载时沿用已有会话，不把密码放入全局配置。
+local state = ...
+local passwords = type(state) == "table" and state or {}
 local M = {}
+
+function M.reload(file)
+  return assert(loadfile(file))(passwords)
+end
 
 local function execute(req)
   local python = vim.fn.stdpath("data") .. "/sql-bind/bin/python"
@@ -17,11 +24,17 @@ local function execute(req)
   return data
 end
 
+-- Keep credentials on the worker stdin, never in command arguments or buffer variables.
+function M.send_catalog_connection(job, url, kind)
+  vim.fn.chansend(job, vim.json.encode({ url = url, kind = kind, password = passwords[url] }) .. "\n")
+end
+
 function M.query(sql, url, opts, fallback)
   local kind = markers.kind(url)
   local n, query = markers.scan(sql, kind)
   if not n then return nil, query end
   local workspace = kind == "duckdb" and opts and opts.workspace
+  -- 无参数时保留原驱动的执行路径。DuckDB 工作区需要额外的只读检查，继续走 Python。
   if n == 0 and fallback and not workspace then return fallback(sql, url, opts) end
   if not workspace and not query:lower():match("^%s*select%f[%W]") and not query:lower():match("^%s*with%f[%W]") then
     return nil, "仅支持 SELECT 或 WITH 查询"
@@ -34,6 +47,7 @@ function M.query(sql, url, opts, fallback)
   local req = { kind = kind, url = url, sql = query, values = values, password = passwords[url] }
   if workspace then req.workspace, req.catalog = true, opts.catalog end
   local result, message = execute(req)
+  -- 只有驱动明确请求凭据才弹出隐藏输入框，取消时不重试查询。
   if result and result.prompt then
     local ok, password = pcall(vim.fn.inputsecret, kind .. " 密码：")
     if not ok or not password or password == "" then return nil, "已取消连接" end
@@ -45,6 +59,7 @@ function M.query(sql, url, opts, fallback)
     return nil, message
   end
   passwords[url] = req.password
+  require("database.completion").authenticated(url)
   if result.truncated then vim.notify("仅返回前 200 行", vim.log.levels.WARN) end
   result.primary_keys = {}
   return result

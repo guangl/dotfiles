@@ -1,3 +1,4 @@
+-- 将包安装结果交回服务启用流程。注册表刷新和实际安装都可能异步结束。
 local registry = require("mason-registry")
 local pending = {}
 

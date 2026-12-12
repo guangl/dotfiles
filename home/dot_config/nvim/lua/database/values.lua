@@ -1,3 +1,4 @@
+-- 把逐行输入转换为 SQL 值列表。引号转义与列表分隔集中处理，选区操作只负责取值和写回。
 local M = {}
 
 function M.format(lines, op)

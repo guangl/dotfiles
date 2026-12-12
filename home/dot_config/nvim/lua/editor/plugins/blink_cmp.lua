@@ -1,9 +1,11 @@
+-- 统一管理插入模式补全。候选来源按文件类型追加，SQL 模板来自 snippets/sql.json，参数提示由各连接对应的服务提供。
 return {
   "saghen/blink.cmp",
   version = "*",
   config = function(_, opts) require("editor.blink_reload").setup(opts) end,
   opts = {
     keymap = {
+      -- 逐项声明按键。动作返回未处理时继续尝试后面的动作，最后交还给编辑器。
       preset = "none",
       ["<Tab>"] = {
         "select_and_accept",
@@ -27,8 +29,13 @@ return {
 
     sources = {
       default = { "lsp", "path", "buffer" },
+      providers = {
+        grip = { name = "Grip", module = "database.completion", async = true, score_offset = 20 },
+      },
+      -- inherit_defaults 让 SQL 保留通用来源。模板在 snippets/sql.json 中按前缀管理。
       per_filetype = {
-        sql = { "snippets", inherit_defaults = true },
+        sql = { "grip", "snippets", inherit_defaults = true },
+        plsql = { "grip", inherit_defaults = true },
       },
     },
 
@@ -50,6 +57,7 @@ return {
     -- 优先使用 Rust 匹配器。
     fuzzy = {
       implementation = "prefer_rust_with_warning",
+      -- 设为零只禁用拼写纠错，仍可使用模糊匹配。
       max_typos = 0,
       frecency = { enabled = true }
     },

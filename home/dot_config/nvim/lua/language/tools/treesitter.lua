@@ -1,3 +1,4 @@
+-- 在打开文件时检查语言解析器，安装完成后重新确认目标缓冲区仍可使用对应的语法高亮。
 local filetype = require("language.tools.filetype")
 local has_parser = require("language.tools.highlight")
 local M = {}

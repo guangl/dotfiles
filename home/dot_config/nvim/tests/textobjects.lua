@@ -1,3 +1,4 @@
+-- 在实际缓冲区中触发文本对象按键，验证选择范围及移动后的位置。
 local api, fn = vim.api, vim.fn
 
 local function mapped(lhs, mode)

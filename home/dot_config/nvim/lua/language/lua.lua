@@ -1,3 +1,4 @@
+-- 仅在编辑这份配置时加入 Neovim 运行库和 LuaJIT 设置，避免影响普通 Lua 项目的诊断环境。
 local config_dir = vim.fn.stdpath("config")
 
 return "lua_ls", {

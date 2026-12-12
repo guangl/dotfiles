@@ -51,7 +51,6 @@ MANIFEST = [
     ".config/yazi/yazi.toml",
     ".docker/config.json",
     ".rustup/settings.toml",
-    ".config/chezmoi/chezmoi.toml",
     ".config/mimocode/mimocode.jsonc",
 ]
 
@@ -95,6 +94,8 @@ def chezmoi_name(rel: str) -> str:
     """Map a $HOME-relative path to its chezmoi source path."""
     if rel in PRIVATE_FILES:
         return PRIVATE_FILES[rel]
+    if rel.startswith(".local/"):
+        return "private_dot_local/" + rel[len(".local/"):]
     parts = []
     for part in Path(rel).parts:
         parts.append("dot_" + part[1:] if part.startswith(".") else part)

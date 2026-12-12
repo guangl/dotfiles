@@ -1,3 +1,4 @@
+-- 显式语言配置优先。其他文件类型等 Mason 索引就绪后再匹配，等待期间记录缓冲区及原文件类型。
 local filetype = require("language.tools.filetype")
 local servers = require("language.tools.servers")
 local install = require("language.tools.mason")
@@ -40,6 +41,7 @@ function M.setup()
   servers.setup()
   local catalog, waiting
 
+  -- 多个缓冲区共享一次注册表刷新，回调只处理文件类型仍与请求时相同的缓冲区。
   local function on_refresh()
     local buffers = waiting
     waiting = nil

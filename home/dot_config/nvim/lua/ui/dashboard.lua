@@ -1,3 +1,4 @@
+-- 根据可用空间安排启动页内容，调整布局时以当前窗口尺寸为准。
 -- https://github.com/AstroNvim/AstroNvim/blob/main/lua/astronvim/plugins/snacks.lua
 local header = table.concat({
   "███   ██ ███████  ██████  ██    ██ ██ ███    ███",

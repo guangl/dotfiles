@@ -1,3 +1,4 @@
+-- 模拟格式化和选区操作期间的缓冲区变化，确认过期结果不会覆盖用户的新编辑。
 local api = vim.api
 local database = require("database.actions")
 local format = require("editor.format")

@@ -1,3 +1,4 @@
+-- 按项目和任务类型管理浮动终端。运行与测试分开复用，隐藏终端时保留进程和输出。
 local M = {}
 local command = require("project.command")
 local labels = { run = "运行", test = "测试" }
@@ -35,6 +36,7 @@ function M.hide()
   vim.notify("请在浮动终端的普通模式下使用此按键")
 end
 
+-- 终端是否可复用取决于项目、任务和命令信息，不能只看窗口是否存在。
 local function reuse(root, task, signature)
   for _, terminal in ipairs(require("snacks").terminal.list()) do
     local buffer = vim.b[terminal.buf]

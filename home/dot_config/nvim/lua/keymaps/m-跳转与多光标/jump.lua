@@ -1,3 +1,4 @@
+-- 空格 m 分组。用 Flash 标签定位屏幕上可见的文字，常规斜杠搜索仍由编辑器处理。
 local function jump() require("flash").jump() end
 
 local maps = {}
