@@ -2,7 +2,14 @@
 return {
   "joryeugene/dadbod-grip.nvim",
   commit = "e4325f0fc5c5f5d19d3e4785ec9c4861444352c7",
-  lazy = false,
+  -- SQL 文件、DuckDB 的 require 入口和所有原生命令均可首次加载。
+  ft = { "sql", "mysql", "plsql" },
+  cmd = {
+    "Grip", "GripStart", "GripHome", "GripOpen", "GripConnect", "GripQuery", "GripTables",
+    "GripSchema", "GripToggle", "GripZoom", "GripZen", "GripFill", "GripSave", "GripLoad",
+    "GripHistory", "GripProfile", "GripExplain", "GripAsk", "GripDiff", "GripCreate",
+    "GripDrop", "GripRename", "GripProperties", "GripExport", "GripImport", "GripAttach", "GripDetach",
+  },
   config = function()
     -- 查询面板和选区共用参数分屏，保留 Grip 的结果窗口选项。
     local grip = require("dadbod-grip")

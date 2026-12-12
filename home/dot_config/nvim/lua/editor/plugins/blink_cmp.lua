@@ -1,6 +1,10 @@
 -- 统一管理插入模式补全。候选来源按文件类型追加，SQL 模板来自 snippets/sql.json，参数提示由各连接对应的服务提供。
 return {
   "saghen/blink.cmp",
+  -- 读文件前注册 LSP 补全能力。未命名缓冲区首次输入也要生效。
+  event = { "BufReadPre", "BufNewFile", "InsertEnter" },
+  cmd = "BlinkCmp",
+  ft = { "sql", "mysql", "plsql" },
   version = "*",
   config = function(_, opts) require("editor.blink_reload").setup(opts) end,
   opts = {

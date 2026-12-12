@@ -2,7 +2,7 @@
 local api, fn = vim.api, vim.fn
 
 local function check_plugins()
-  local names = { "gitsigns.nvim", "quicker.nvim", "nvim-treesitter-context" }
+  local names = { "gitsigns.nvim", "nvim-treesitter-context" }
   require("lazy").load({ plugins = names })
   for _, name in ipairs(names) do
     local plugin = require("lazy.core.config").plugins[name]
@@ -25,6 +25,7 @@ local function check_quickfix()
   api.nvim_buf_set_lines(buf, 0, -1, false, { "one", "two", "match", "four", "five" })
   fn.setqflist({ { bufnr = buf, lnum = 3, text = "match" } })
   vim.cmd.copen()
+  assert(require("lazy.core.config").plugins["quicker.nvim"]._.loaded, "打开 Quickfix 时应加载 quicker")
   assert(vim.bo.buftype == "quickfix" and not vim.bo.modifiable)
   fn.maparg(">", "n", false, true).callback()
   assert(#fn.getqflist() == 5)
